@@ -153,7 +153,14 @@ class PackageTests(unittest.TestCase):
         for field in ("description",):
             self.assertTrue(manifest[field].strip())
         self.assertEqual(manifest["author"]["name"], "octadecimal")
-        self.assertNotIn("hooks", manifest)          # parity: no session hook
+        hooks = manifest["hooks"]
+        self.assertEqual(list(hooks), ["SessionStart"])
+        commands = [h["command"] for entry in hooks["SessionStart"] for h in entry["hooks"]]
+        self.assertEqual(len(commands), 1)
+        self.assertIn("scripts/claude-session-start.cjs", commands[0])
+        self.assertTrue((PLUGIN_ROOT / "scripts" / "claude-session-start.cjs").is_file())
+        self.assertNotIn("hooks", self.manifest)     # Codex declares no hooks
+        self.assertFalse((PLUGIN_ROOT / "hooks").exists())
         self.assertTrue((PLUGIN_ROOT / "skills").is_dir())
 
     def test_manifest_base_versions_match(self) -> None:

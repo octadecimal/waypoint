@@ -31,11 +31,12 @@ merge authorization.
 Waypoint supports both Codex and Claude Code with the same 14 skills and rules;
 only the role-to-model and tool mapping differs (see the
 [Codex](providers/codex.md) and [Claude Code](providers/claude-code.md) provider
-files). Neither manifest declares a session hook. Cursor and other harness
+files). The Claude plugin declares one SessionStart hook (a Node script) that loads
+`using-waypoint` at session start; the Codex manifest declares none and loads the
+same entry point from `~/.codex/AGENTS.md`. Cursor and other harness
 installers, the original Claude/Cursor hooks, promotional assets/telemetry, and
-historical creation logs are not required here. On Claude Code the SessionStart
-hook is replaced by a personal instruction in `~/.claude/CLAUDE.md`; on Codex the
-same text goes in `~/.codex/AGENTS.md`. It loads the workflow entry point. Portable Python helpers
+historical creation logs are not required here. The personal instruction text in
+`~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` is identical. It loads the workflow entry point. Portable Python helpers
 replace Bash execution/debugging utilities; the preview launcher runs on Node
 without Bash. Graphviz remains optional for authoring diagrams. No runtime
 reference requires the uninstalled plugin's cache.

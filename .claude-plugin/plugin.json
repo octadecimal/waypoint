@@ -6,5 +6,18 @@
     "name": "octadecimal",
     "url": "https://github.com/octadecimal"
   },
-  "repository": "https://github.com/octadecimal/waypoint"
+  "repository": "https://github.com/octadecimal/waypoint",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-session-start.cjs\""
+          }
+        ]
+      }
+    ]
+  }
 }

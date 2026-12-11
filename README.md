@@ -233,6 +233,10 @@ and auto execution boundaries. Do not reinstall Superpowers or duplicate its gat
 I request the subagent delegation and model selection that Waypoint's routing calls for.
 ```
 
+The Claude plugin declares a SessionStart hook (a Node script in `scripts/`) that
+loads `using-waypoint` at session start; Codex declares no hook. Node.js 22+ is
+needed for this hook as well as the preview companion.
+
 Start a new session; existing sessions retain already-loaded instructions. Validate
 a local copy with `claude plugin validate <path>`. Claude Code runs the same skills,
 gates, and delivery rules as Codex with the model mapping in
@@ -242,7 +246,7 @@ gates, and delivery rules as Codex with the model mapping in
 
 This public repository can be cloned without authentication.
 The plugin uses Codex's existing tools and account;
-it contains no MCP server, session hooks, or paid API integration. Node.js 22+ is
+its Codex manifest declares no MCP server, session hooks, or paid API integration. Node.js 22+ is
 needed only for the live preview companion and JavaScript helper tools. Python
 3.12+ supports validation and the portable execution/debugging helpers. Graphviz
 is optional and needed only to render skill-authoring diagrams.

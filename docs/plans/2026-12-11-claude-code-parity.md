@@ -34,10 +34,12 @@ Node 22 (unchanged preview companion), GitHub Actions (Ubuntu + Windows).
   `haiku`, routine `sonnet`, difficult `opus`. Fable never a worker tier.
 - "Astra" in any instruction means the planner role. Planner unavailable (Codex:
   Astra; Claude: neither Fable nor Opus) → explain and ask; never relabel.
-- No SessionStart hook; both providers load Waypoint from personal instructions
-  with identical text.
+- Claude Code loads Waypoint through a SessionStart hook declared in
+  `.claude-plugin/plugin.json`; Codex loads it from personal instructions; the
+  personal instruction text is identical on both.
 - CI stays: `python -m unittest discover -s tests -v` and
-  `node --test tests/preview-companion.test.cjs` on Ubuntu and Windows.
+  `node --test tests/preview-companion.test.cjs tests/claude-session-start.test.cjs`
+  on Ubuntu and Windows.
 - Both manifests version `0.2.0`.
 - Release gate = spec option A (see Task 9). Partial Codex evidence is never
   reported as a pass.
@@ -81,7 +83,8 @@ def test_claude_manifest_metadata(self) -> None:
     for field in ("description",):
         self.assertTrue(manifest[field].strip())
     self.assertEqual(manifest["author"]["name"], "octadecimal")
-    self.assertNotIn("hooks", manifest)          # parity: no session hook
+    # SessionStart hook declared inline; Codex manifest and a top-level hooks/ stay hook-free
+    self.assertEqual(list(manifest["hooks"]), ["SessionStart"])
     self.assertTrue((PLUGIN_ROOT / "skills").is_dir())
 
 def test_manifest_base_versions_match(self) -> None:
