@@ -7,7 +7,7 @@ This is a derivative for Codex and Claude Code, not an upstream Superpowers rele
 
 | Original skill | Replacement | Preserved capability and intentional adaptation |
 | --- | --- | --- |
-| brainstorming | [waypoint-plan](../skills/waypoint-plan/SKILL.md) | Context, feasibility/bounded/architectural design, alternatives, scope, spec review, UI companion; Astra planning and one approval or authorized auto execution |
+| brainstorming | [waypoint-plan](../skills/waypoint-plan/SKILL.md) | Context, feasibility/bounded/architectural design, alternatives, scope, spec review, UI companion; planner-led planning and one approval or authorized auto execution |
 | using-superpowers | [using-waypoint](../skills/using-waypoint/SKILL.md) | Skill selection, precedence, continuity, tool adaptation; relevant skills instead of indiscriminate loading |
 | writing-plans | [writing-plans](../skills/writing-plans/SKILL.md) | Executable tasks, exact files, verification, self-review and execution handoff |
 | executing-plans | [executing-plans](../skills/executing-plans/SKILL.md) | Existing-plan execution, progress, blockers, checkpoints and completion |

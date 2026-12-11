@@ -93,7 +93,7 @@ work or require a new approval.
    (or the local-only verification gate) and the applicable runtime are ready.
 
 If the recorded provider differs from the current one, record that as a fact, not
-a new authorization. Treat workers owned by the other provider as unavailable;
+a new authorization. Treat agents owned by the other provider (workers and planner children) as unavailable;
 inspect their recorded evidence, then reassign their tasks.
 
 A missing checkpoint is recoverable from live evidence. An incomplete checkpoint

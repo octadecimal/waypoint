@@ -8,11 +8,11 @@ do not manufacture alternatives for an already settled design.
 
 ## Choose a preview surface
 
-1. Use an inline visualization surface, when the harness advertises one (see the
-   tool guide: [codex-tools.md](../skills/using-waypoint/references/codex-tools.md)
+1. When the harness advertises an inline visualization surface (see the tool
+   guide: [codex-tools.md](../skills/using-waypoint/references/codex-tools.md)
    or [claude-code-tools.md](../skills/using-waypoint/references/claude-code-tools.md)),
-   only when the current client is known to render it, or the user
-   explicitly requests that surface. A listed `visualize` skill or
+   use it only when the current client is known to render it or the user
+   explicitly requests it. A listed `visualize` skill or
    successful artifact creation does not prove device support. When support is
    unknown, use a browser preview instead. Follow the inline tool's instructions
    when using it; this plugin does not depend on it.

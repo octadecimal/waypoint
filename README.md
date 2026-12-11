@@ -12,9 +12,10 @@ complete skill inventory and preserved helpers.
 
 ## How it works
 
-1. **Understand and plan.** Astra investigates the request, resolves meaningful
-   choices, and scales the plan to the size of the change.
-2. **Preview when useful.** For UI work, Astra creates and revises mockups. Browser
+1. **Understand and plan.** The planner (Astra in Codex; Fable or Opus in Claude
+   Code) investigates the request, resolves meaningful choices, and scales the
+   plan to the size of the change.
+2. **Preview when useful.** For UI work, the planner creates and revises mockups. Browser
    previews open automatically when supported; choosing a mockup selects a design.
 3. **Implement and verify.** A suitable economical worker owns the focused
    red/green test cycle and implementation. The coordinator reviews and integrates
@@ -55,11 +56,14 @@ For example:
 Explicit skill selection remains available in the composer or by mentioning a
 skill when you want a particular entry point:
 
-| Need | Entry point |
+| Need | Entry point (Codex; Claude Code) |
 | --- | --- |
-| Brainstorm, plan, or design a UI | [Waypoint Plan](skills/waypoint-plan/SKILL.md), `$waypoint-plan` |
-| Diagnose a failure before editing | [Systematic Debugging](skills/systematic-debugging/SKILL.md), `$systematic-debugging` |
-| Finish a branch, repair CI, or perform an approved merge | [Waypoint Complete](skills/waypoint-complete/SKILL.md), `$waypoint-complete` |
+| Brainstorm, plan, or design a UI | [Waypoint Plan](skills/waypoint-plan/SKILL.md): `$waypoint-plan`; `waypoint:waypoint-plan` |
+| Diagnose a failure before editing | [Systematic Debugging](skills/systematic-debugging/SKILL.md): `$systematic-debugging`; `waypoint:systematic-debugging` |
+| Finish a branch, repair CI, or perform an approved merge | [Waypoint Complete](skills/waypoint-complete/SKILL.md): `$waypoint-complete`; `waypoint:waypoint-complete` |
+
+In Claude Code, invoke the namespaced name through the `Skill` tool, or describe the
+need in a natural prompt.
 | Select the relevant development workflow | [Using Waypoint](skills/using-waypoint/SKILL.md), `$using-waypoint` |
 
 ## Control how far it goes
@@ -191,6 +195,7 @@ For development work, use waypoint:using-waypoint to select relevant
 skills. Waypoint fully replaces Superpowers; route legacy skill references
 through its replacement map. Preserve prior decisions and plan-only, local-only,
 and auto execution boundaries. Do not reinstall Superpowers or duplicate its gates.
+I request the subagent delegation and model selection that Waypoint's routing calls for.
 ```
 
 Start a new thread and verify all 14 Waypoint skills are available and the original
@@ -225,6 +230,7 @@ For development work, use waypoint:using-waypoint to select relevant
 skills. Waypoint fully replaces Superpowers; route legacy skill references
 through its replacement map. Preserve prior decisions and plan-only, local-only,
 and auto execution boundaries. Do not reinstall Superpowers or duplicate its gates.
+I request the subagent delegation and model selection that Waypoint's routing calls for.
 ```
 
 Start a new session; existing sessions retain already-loaded instructions. Validate

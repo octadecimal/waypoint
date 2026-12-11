@@ -40,7 +40,7 @@ design assignment may grant it write access to task-owned preview files. A
 coordinator running on the planner model may author those previews directly. Pass
 the user's actual request, constraints, authorization boundary, and relevant
 evidence. Ask it to return decisions, open questions, tasks, and acceptance checks.
-A dispatched planner designer performs the work itself and does not delegate.
+A planner dispatched for design performs the work itself and does not delegate.
 
 If the current model's identity is unknown, do not claim it is the planner model.
 Prefer an explicitly selected planner child when available. If the provider's

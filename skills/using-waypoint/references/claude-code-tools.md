@@ -18,7 +18,9 @@ this guide does not restate them.
 - Reuse an implementer for fixes with `SendMessage` to the recorded agent id.
   `SendMessage` continues a worker with its context; a new `Agent` call does not.
   Stop owned background work with the available stop tool; stopping does not undo
-  edits. These are separate direct tool calls.
+  edits. These are separate direct tool calls. `SendMessage` and the stop tool
+  may be deferred tools: load them through tool search before concluding that
+  follow-up or stopping is unavailable.
 - Work locally while workers run. Agents run in the background by default and
   report completion; do not busy-poll. Wait only when the next step depends on the
   result and nothing else can usefully run meanwhile.

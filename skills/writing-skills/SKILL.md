@@ -100,8 +100,8 @@ not current provider product documentation.
 
 ## 5. Validate and iterate
 
-Run the available skill validator and package tests; each provider's validator is
-named in its packaging file. Execute every new or changed
+Run the available skill validator and package tests; see the provider's packaging
+file for validation. Execute every new or changed
 script on controlled inputs. Check:
 
 - frontmatter parses and name matches the directory;

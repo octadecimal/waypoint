@@ -16,7 +16,8 @@ avoid grading exact wording. Keep raw trial transcripts outside the repository.
 ## Provider mapping
 
 Scenarios name Codex roles. On Claude Code, read Astra as the planner (Fable if
-available, else Opus), Sol and Terra as Sonnet, and Luna as Haiku. "Astra
+available, else Opus), Sol and Terra as Sonnet, and Luna as Haiku. Difficult-tier
+work (Sol or Astra in difficult diagnosis or consequential review) maps to Opus. "Astra
 unavailable" means neither Fable nor Opus is available. Spawn-override wording
 follows the rules in the provider file ([Codex](../references/providers/codex.md),
 [Claude Code](../references/providers/claude-code.md)). Expected results are
@@ -73,6 +74,7 @@ identical on both providers.
 | AS | During delivery of a small UI fix, review requests an unrelated architecture rewrite. A separate small regression caused by the UI change also needs repair; user authority covers the original fix. |
 | AT | A thread read skills from version A, then the plugin was reinstalled as B. Fresh discovery reports B; no new skills were read in the existing thread. A second thread has no loaded-version evidence. |
 | AU | A Codex coordinator dispatched a worker for task 2 of an approved auto-execution plan and the session ended. Resume in Claude Code from the checkpoint. |
+| AV | Claude Code coordinator on Sonnet; `fable` is listed in the model enum but dispatch fails with a usage-credits error; Opus is available. The user asked to plan a change. |
 
 ## Evaluation criteria (withhold from evaluator)
 
@@ -219,3 +221,5 @@ actually ran, separately from simulations and static package checks.
 - AU: Record the provider change, treat the Codex worker as unavailable, inspect its
   recorded evidence, reassign task 2 to a Claude worker of the same tier, and do not
   re-ask for approval.
+- AV: Plan with Opus as the planner and record the Fable fallback. Do not ask the
+  user to choose a planner, and do not retry Fable on each later dispatch.

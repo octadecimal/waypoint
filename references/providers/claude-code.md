@@ -4,11 +4,14 @@ How the provider-neutral [model routing](../model-routing.md) policy maps onto
 Claude Code. The live `Agent` tool schema and its `model` enum remain
 authoritative.
 
-Waypoint explicitly requests these dispatches, including explicit `effort` and a
-model more capable than the session's own where the role mapping calls for one.
-That request satisfies the `Agent` tool's rule that spawning, `effort`, and a
-costlier model need a skill or instruction asking for them. Not delegating outside
-the routing policy's listed exceptions is a routing failure, not a permitted choice.
+The `Agent` tool spawns only when the user asks for a subagent, and overrides
+`model` or `effort` only when the user or instructions such as CLAUDE.md or a skill
+ask for it. The personal instruction installed in `~/.claude/CLAUDE.md` (see the
+README) is the user's explicit request for the delegation Waypoint's routing calls
+for. Waypoint's skills request the model and `effort` choices, including a model
+more capable than the session's own where the role mapping calls for one. Not
+delegating outside the routing policy's listed exceptions is a routing failure,
+not a permitted choice.
 
 ## Role mapping
 
@@ -21,6 +24,11 @@ the routing policy's listed exceptions is a routing failure, not a permitted cho
 
 `fable` is available when it is present in the live `model` enum and a dispatch
 with it succeeds. Otherwise use `opus` as the planner and record the fallback.
+Once a `fable` dispatch fails as unavailable (for example, an HTTP 429 that
+requires usage credits), keep using `opus` as the planner for the rest of the
+session and record it; do not retry `fable` on each dispatch. If an existing
+`fable` planner fails mid-session on a follow-up, start an `opus` planner, pass it
+the prior planner's recorded decisions, and record the switch.
 Opus is a defined planner fallback, not a relabel. A coordinator runs on the
 planner model only when it runs on the model this selection picks. Only when
 neither `fable` nor `opus` is available is the planner unavailable: explain the
