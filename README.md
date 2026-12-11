@@ -61,10 +61,10 @@ skill when you want a particular entry point:
 | Brainstorm, plan, or design a UI | [Waypoint Plan](skills/waypoint-plan/SKILL.md): `$waypoint-plan`; `waypoint:waypoint-plan` |
 | Diagnose a failure before editing | [Systematic Debugging](skills/systematic-debugging/SKILL.md): `$systematic-debugging`; `waypoint:systematic-debugging` |
 | Finish a branch, repair CI, or perform an approved merge | [Waypoint Complete](skills/waypoint-complete/SKILL.md): `$waypoint-complete`; `waypoint:waypoint-complete` |
+| Select the relevant development workflow | [Using Waypoint](skills/using-waypoint/SKILL.md): `$using-waypoint`; `waypoint:using-waypoint` |
 
 In Claude Code, invoke the namespaced name through the `Skill` tool, or describe the
 need in a natural prompt.
-| Select the relevant development workflow | [Using Waypoint](skills/using-waypoint/SKILL.md), `$using-waypoint` |
 
 ## Control how far it goes
 

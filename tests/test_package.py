@@ -60,14 +60,16 @@ NEUTRAL_SCOPE = sorted(
 PROVIDER_TERMS = re.compile(
     r"spawn_agent|followup_task|fork_turns|\bgpt-[\w.-]+|\b(?:Luna|Terra|Sol)\b"
     r"|SendMessage|subagent_type|(?i:\b(?:opus|sonnet|haiku|fable|codex|claude)\b)"
-    r"|`Agent`|\bAgent tool\b|run_in_background|task_name|reasoning_effort|collaboration\."
+    r"|`Agent`|\bAgent tool\b|run_in_background|task_name|reasoning_effort|collaboration\.(?=\w)"
 )
 # Shared text links provider files by name; drop link targets and those file
 # names before matching so a link is not mistaken for provider-specific text.
+# A file name is removed only from a path-segment boundary, so a provider word
+# joined to it by `/` or `-` is still reported.
 LINK_TARGET = re.compile(r"\]\([^)]*\)")
 PROVIDER_FILE_NAME = re.compile(
-    r"[\w./-]*(?:providers/[\w.-]+\.md|\b(?:codex|claude-code)(?:-tools)?\.md"
-    r"|\bpackaging-(?:codex|claude-code)\.md)"
+    r"(?<![\w.-])(?:providers/[\w.-]+\.md|(?:codex|claude-code)(?:-tools)?\.md"
+    r"|packaging-(?:codex|claude-code)\.md)"
 )
 ASTRA_TERM = re.compile(r"\bAstra\b")
 SKILL_MENTION = re.compile(r"(?<![\w$])\$[a-z][a-z0-9-]*[a-z0-9]\b")
@@ -293,12 +295,20 @@ class PackageTests(unittest.TestCase):
         for text, term in hits.items():
             with self.subTest(text=text):
                 self.assertEqual(lint_text(text, "x.md"), [term])
+        joined = {
+            "Use Sonnet/providers/x.md": ["Sonnet"],
+            "Use Opus-codex.md": ["Opus", "codex"],
+        }
+        for text, terms in joined.items():
+            with self.subTest(text=text):
+                self.assertEqual(lint_text(text, "x.md"), terms)
         clean = (
             "See [codex.md](providers/codex.md) and [claude-code.md](providers/claude-code.md).",
             "Read [tools](../using-waypoint/references/claude-code-tools.md), codex-tools.md.",
             "See packaging-codex.md and references/providers/claude-code.md.",
             "Use [packaging](references/packaging-claude-code.md).",
             "An agent dispatch.",
+            "Plan for collaboration.",
         )
         for text in clean:
             with self.subTest(text=text):
