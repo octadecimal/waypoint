@@ -252,6 +252,12 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(lint_text("```\n${description}\n```\n", "x.md"), [])
         self.assertEqual(lint_text("Use $waypoint-plan.", "x.md"), ["$waypoint-plan"])
 
+    def test_checkpoint_records_provider(self) -> None:
+        text = (PLUGIN_ROOT / "references" / "delivery-checkpoint.md").read_text(encoding="utf-8")
+        template = re.search(r"```markdown\n(.*?)```", text, re.S)
+        self.assertIsNotNone(template)
+        self.assertIn("Provider / coordinator model:", template.group(1))
+
 
 if __name__ == "__main__":
     unittest.main()
