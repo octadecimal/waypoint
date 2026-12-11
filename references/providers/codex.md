@@ -5,14 +5,16 @@ Codex. The live tool schema and available-model list remain authoritative.
 
 ## Role mapping
 
-| Key | Model |
+| Key | Model family |
 | --- | --- |
-| `planner` | `gpt-6-astra` |
-| `worker.narrow` | `gpt-5.6-luna` |
-| `worker.routine` | `gpt-5.6-terra` or `gpt-5.6-sol` |
-| `worker.difficult` | `gpt-5.6-sol` or `gpt-6-astra` |
+| `planner` | `Astra` |
+| `worker.narrow` | `Luna` |
+| `worker.routine` | `Terra` or `Sol` |
+| `worker.difficult` | `Sol` or `Astra` |
 
-When available, `gpt-6-astra` with `high` effort is the planning default; use more
+Resolve a family to the newest version of that family in the live model list (highest version number in the `gpt-<version>-<family>` id), and record the id that ran. As of 2026-12-11 that is `gpt-6.2-astra`, `gpt-6-luna`, `gpt-6.1-terra` and `gpt-6.2-sol`. An explicit model id from the user is a hard requirement and is not re-resolved. If no version of a family is available, follow the fallback rules in the routing policy and disclose the substitute.
+
+When available, the newest Astra with `high` effort is the planning default; use more
 effort when the problem warrants it. Astra is the high-capability planner and visual
 designer, not the cheap exploration worker. An Astra coordinator runs on the planner
 model; a non-Astra coordinator dispatches or reuses one Astra planner. If neither an
@@ -25,11 +27,11 @@ allowlist and capability/cost information, not a price table:
 
 | Work | Starting candidate | Effort |
 | --- | --- | --- |
-| Narrow lookup, mechanical edit, bounded fix with a strong regression check | `gpt-5.6-luna` | low or medium |
-| Routine implementation or investigation needing broader coding context | `gpt-5.6-terra` or `gpt-5.6-sol` | medium |
-| Difficult diagnosis or consequential review | `gpt-5.6-sol` or `gpt-6-astra` | high |
-| Architecture, task decomposition, material replanning, integrated plan review | `gpt-6-astra` | high |
-| Visual design, layout, interaction, or mockup authoring and revision | `gpt-6-astra` | high |
+| Narrow lookup, mechanical edit, bounded fix with a strong regression check | `Luna` | low or medium |
+| Routine implementation or investigation needing broader coding context | `Terra` or `Sol` | medium |
+| Difficult diagnosis or consequential review | `Sol` or `Astra` | high |
+| Architecture, task decomposition, material replanning, integrated plan review | `Astra` | high |
+| Visual design, layout, interaction, or mockup authoring and revision | `Astra` | high |
 
 ## Dispatch header
 

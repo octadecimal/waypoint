@@ -87,10 +87,12 @@ model in the Codex provider file.
 
 | Role / tier | Codex | Claude Code |
 | --- | --- | --- |
-| Planner (high effort) | `gpt-6-astra` | `fable` (Fable 5.2) if available, otherwise `opus` (Opus 5.5) |
-| Worker, narrow | `gpt-5.6-luna` | `haiku` (Haiku 5.5) |
-| Worker, routine | `gpt-5.6-terra` / `gpt-5.6-sol` | `sonnet` (Sonnet 5.5) |
-| Worker, difficult diagnosis / consequential review | `gpt-5.6-sol` / `gpt-6-astra` | `opus` |
+| Planner (high effort) | `Astra` | `fable` (Fable 5.2) if available, otherwise `opus` (Opus 5.5) |
+| Worker, narrow | `Luna` | `haiku` (Haiku 5.5) |
+| Worker, routine | `Terra` / `Sol` | `sonnet` (Sonnet 5.5) |
+| Worker, difficult diagnosis / consequential review | `Sol` / `Astra` | `opus` |
+
+Codex families resolve to the newest version in the live list (revised 2026-12-11; see `references/providers/codex.md`).
 
 Claude Code planner selection (owner's decision): use Fable 5.2 when the live
 model list offers it, otherwise Opus 5.5, and record which one ran. Opus is a

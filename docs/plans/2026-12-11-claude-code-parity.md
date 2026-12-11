@@ -28,8 +28,7 @@ Node 22 (unchanged preview companion), GitHub Actions (Ubuntu + Windows).
 - No Superpowers 6.3.0→7.x catch-up; no new rules or features.
 - Meaning of every neutralized sentence is unchanged; when unsure, keep the
   original sentence and move only the provider-specific clause to a provider file.
-- Codex planner `gpt-6-astra`; workers narrow `gpt-5.6-luna`, routine
-  `gpt-5.6-terra`/`gpt-5.6-sol`, difficult `gpt-5.6-sol`/`gpt-6-astra`.
+- Codex routes by family, resolved to the newest live version: planner Astra; workers narrow Luna, routine Terra/Sol, difficult Sol/Astra.
 - Claude planner `fable` if available, else `opus`, record which ran; workers narrow
   `haiku`, routine `sonnet`, difficult `opus`. Fable never a worker tier.
 - "Astra" in any instruction means the planner role. Planner unavailable (Codex:
