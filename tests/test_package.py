@@ -11,6 +11,8 @@ import yaml
 
 PLUGIN_ROOT = Path(__file__).resolve().parents[1]
 MANIFEST_PATH = PLUGIN_ROOT / ".codex-plugin" / "plugin.json"
+CLAUDE_MANIFEST_PATH = PLUGIN_ROOT / ".claude-plugin" / "plugin.json"
+CLAUDE_MARKETPLACE_PATH = PLUGIN_ROOT / ".claude-plugin" / "marketplace.json"
 EXPECTED_SKILLS = {
     "waypoint-plan", "waypoint-complete", "using-waypoint",
     "dispatching-parallel-agents", "executing-plans", "receiving-code-review",
@@ -60,6 +62,28 @@ class PackageTests(unittest.TestCase):
         skills_root = (PLUGIN_ROOT / skills_value).resolve()
         self.assertTrue(skills_root.is_relative_to(PLUGIN_ROOT.resolve()))
         self.assertTrue(skills_root.is_dir())
+
+    def test_claude_manifest_metadata(self) -> None:
+        manifest = json.loads(CLAUDE_MANIFEST_PATH.read_text(encoding="utf-8"))
+        self.assertEqual(manifest["name"], "waypoint")
+        self.assertRegex(manifest["version"], SEMVER)
+        for field in ("description",):
+            self.assertTrue(manifest[field].strip())
+        self.assertEqual(manifest["author"]["name"], "octadecimal")
+        self.assertNotIn("hooks", manifest)          # parity: no session hook
+        self.assertTrue((PLUGIN_ROOT / "skills").is_dir())
+
+    def test_manifest_base_versions_match(self) -> None:
+        claude = json.loads(CLAUDE_MANIFEST_PATH.read_text(encoding="utf-8"))
+        base = lambda v: v.split("+", 1)[0]
+        self.assertEqual(base(claude["version"]), base(self.manifest["version"]))
+        self.assertEqual(base(claude["version"]), "0.2.0")
+
+    def test_claude_marketplace_lists_repo_plugin(self) -> None:
+        market = json.loads(CLAUDE_MARKETPLACE_PATH.read_text(encoding="utf-8"))
+        self.assertEqual(market["name"], "waypoint")
+        self.assertEqual([p["name"] for p in market["plugins"]], ["waypoint"])
+        self.assertEqual(market["plugins"][0]["source"], "./")
 
     def test_exact_skills_and_skill_documents(self) -> None:
         skills_root = (PLUGIN_ROOT / self.manifest["skills"]).resolve()

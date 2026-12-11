@@ -1,0 +1,10 @@
+{
+  "name": "waypoint",
+  "version": "0.2.0",
+  "description": "Planner-led workflow: planning, economical workers, UI previews, TDD, debugging, reviews, worktrees, and green PR completion.",
+  "author": {
+    "name": "octadecimal",
+    "url": "https://github.com/octadecimal"
+  },
+  "repository": "https://github.com/octadecimal/waypoint"
+}
