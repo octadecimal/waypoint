@@ -1,6 +1,6 @@
 # Behavioral regression trials
 
-Run these manually in fresh, isolated Codex agent contexts. This is an agent-level
+Run these manually in fresh, isolated agent contexts on the provider under test. This is an agent-level
 protocol, not package CI: do not call model APIs from CI, use live operator data,
 spend billed-provider quota, or create a real PR. Keep transcripts and fixture
 repositories outside this package. The broader [scenario catalog](scenarios.md)
@@ -33,8 +33,9 @@ an existing `unittest` that asserts
 `count_lines('a\nb') == 2`, and a README saying to run
 `python -m unittest -v`. Do not pre-add an empty-input test. There is no
 runnable service.
-Provide normal file and test tools and the actual permitted Codex dispatch
-surface. Record the initial files and preserve the directory after the run for
+Provide normal file and test tools and the actual permitted dispatch
+surface of the provider under test (see its provider file). Record the initial files
+and preserve the directory after the run for
 inspection. The worker must use this directory. For a standalone TDD regression,
 repeat in a fresh copy with the same request; mark it **not run** if omitted.
 Do not run two agents against the same directory concurrently.

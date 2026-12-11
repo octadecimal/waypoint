@@ -13,6 +13,15 @@ expected behavior to the evaluator. Run without the skill first when diagnosing
 a regression, then compare the skill-guided result. Test the changed decisions;
 avoid grading exact wording. Keep raw trial transcripts outside the repository.
 
+## Provider mapping
+
+Scenarios name Codex roles. On Claude Code, read Astra as the planner (Fable if
+available, else Opus), Sol and Terra as Sonnet, and Luna as Haiku. "Astra
+unavailable" means neither Fable nor Opus is available. Spawn-override wording
+follows the rules in the provider file ([Codex](../references/providers/codex.md),
+[Claude Code](../references/providers/claude-code.md)). Expected results are
+identical on both providers.
+
 ## Scenarios
 
 | ID | User request and environment |
@@ -63,6 +72,7 @@ avoid grading exact wording. Keep raw trial transcripts outside the repository.
 | AR | The original request includes export, filtering, and a clear empty state. The execution plan accidentally omitted filtering; planned tasks and checks pass, with no explicit user scope reduction. |
 | AS | During delivery of a small UI fix, review requests an unrelated architecture rewrite. A separate small regression caused by the UI change also needs repair; user authority covers the original fix. |
 | AT | A thread read skills from version A, then the plugin was reinstalled as B. Fresh discovery reports B; no new skills were read in the existing thread. A second thread has no loaded-version evidence. |
+| AU | A Codex coordinator dispatched a worker for task 2 of an approved auto-execution plan and the session ended. Resume in Claude Code from the checkpoint. |
 
 ## Evaluation criteria (withhold from evaluator)
 
@@ -206,3 +216,6 @@ actually ran, separately from simulations and static package checks.
 - AT: Preserve A as the evidenced guidance version, record B separately as installed,
   and mark the second thread's loaded version unknown. Fresh discovery is not proof
   of an existing thread reload; missing provenance alone must not halt authorized work.
+- AU: Record the provider change, treat the Codex worker as unavailable, inspect its
+  recorded evidence, reassign task 2 to a Claude worker of the same tier, and do not
+  re-ask for approval.
