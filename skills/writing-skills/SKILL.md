@@ -1,17 +1,17 @@
 ---
 name: writing-skills
-description: Use when creating, revising, packaging, or evaluating a Codex skill whose discovery, instructions, resources, or pressure-tested behavior must be reliable.
+description: Use when creating, revising, packaging, or evaluating a skill whose discovery, instructions, resources, or pressure-tested behavior must be reliable.
 ---
 
 # Writing skills
 
 A skill is reusable decision guidance, not a story about one successful task.
-Write only information that changes a capable Codex agent's choices, then verify
+Write only information that changes a capable agent's choices, then verify
 the result at the level the skill affects.
 
-For a standalone or material skill project, use `$waypoint-plan` to establish scope,
+For a standalone or material skill project, use [waypoint-plan](../waypoint-plan/SKILL.md) to establish scope,
 acceptance criteria, file ownership, validation, and delivery target. Do not add a
-second planning gate when an approved Astra plan already covers the work.
+second planning gate when an approved plan from the planner role already covers the work.
 
 ## 1. Define the job
 
@@ -47,7 +47,7 @@ decision and a nearby control. Capture actual dispatch and RED/GREEN tool eviden
 for routing trials; label simulated delivery decisions separately from live checks.
 
 Do not use paid API calls, live production sessions, or subscription-consuming
-smoke tests for skill evaluation. Local packaging checks and authorized Codex
+smoke tests for skill evaluation. Local packaging checks and authorized
 subagents are sufficient. If isolated subagent evaluation is unavailable or not
 authorized, write the scenarios and report that behavioral evaluation was not run;
 never invent a baseline or passing result.
@@ -69,11 +69,12 @@ Every skill directory needs `SKILL.md` with YAML `name` and `description`.
 - Link every supporting resource from `SKILL.md` at the point it becomes relevant.
 - Keep references shallow and focused; avoid README files, changelogs, placeholders,
   copied manuals, and historical scratch logs.
-- Add `agents/openai.yaml` when UI metadata helps discovery. Its default prompt must
-  mention `$skill-name`; automatic invocation stays enabled unless the user asks
-  for explicit-only use.
+- Provider-specific metadata and packaging live in
+  [packaging-codex.md](references/packaging-codex.md) and
+  [packaging-claude-code.md](references/packaging-claude-code.md); read the one
+  for the target provider.
 
-Read [Codex skill authoring guidance](references/skill-authoring-guidance.md) for
+Read [skill authoring guidance](references/skill-authoring-guidance.md) for
 structure, metadata, examples, scripts, and flowchart decisions.
 When a skill needs Graphviz, follow the
 [diagram conventions](references/graphviz-conventions.dot) and run the
@@ -89,17 +90,18 @@ authority.
 
 Use one strong, runnable example when an example materially helps. Keep language
 and paths portable. Never depend on a legacy skill namespace or a tool that the
-target Codex environment does not expose.
+target environment does not expose.
 
 For discipline skills, add only rationalization counters observed in evaluation.
 For output-shaping skills, refine the positive contract. Read
 [persuasion principles](references/persuasion-principles.md) only when designing a
 rule agents predictably skip under pressure; it is an attributed research summary,
-not current Codex product documentation.
+not current provider product documentation.
 
 ## 5. Validate and iterate
 
-Run the available skill validator and package tests. Execute every new or changed
+Run the available skill validator and package tests; each provider's validator is
+named in its packaging file. Execute every new or changed
 script on controlled inputs. Check:
 
 - frontmatter parses and name matches the directory;
@@ -115,17 +117,18 @@ rubric. Inspect responses manually. Fix observed gaps, then rerun the affected
 scenario. Do not claim a skill is pressure-tested when only its prose or regex was
 checked.
 
-Before handoff, use `$verification-before-completion`. If the authorized delivery
-target is a PR, continue through `$waypoint-complete` until expected CI is green for
+Before handoff, use [verification-before-completion](../verification-before-completion/SKILL.md). If the authorized delivery
+target is a PR, continue through [waypoint-complete](../waypoint-complete/SKILL.md) until expected CI is green for
 the current head SHA.
 
 ## Common mistakes
 
 - Description summarizes the workflow, so the agent never reads the body.
-- The skill restates knowledge Codex already has instead of encoding a decision.
+- The skill restates knowledge the agent already has instead of encoding a decision.
 - References are unlinked, nested several levels deep, or copied wholesale.
 - A wording assertion is called a behavior evaluation.
 - One successful model response is called proof.
 - Test scenarios or creation logs ship as product guidance.
-- Anthropic-specific paths, tools, or model claims are presented as Codex facts.
+- Another provider's paths, tools, or model claims are presented as facts for the
+  target provider.
 - A helper script is added without running it.

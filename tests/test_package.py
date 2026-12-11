@@ -40,10 +40,8 @@ ASTRA_ALLOWED = "references/model-routing.md"
 
 
 def is_neutral_scope(rel: str) -> bool:
-    """Shared text must be provider-neutral; writing-skills is neutralized separately."""
-    return not rel.startswith("skills/writing-skills/") and not any(
-        fnmatch.fnmatchcase(rel, pattern) for pattern in PROVIDER_ALLOWLIST
-    )
+    """Shared text must be provider-neutral; provider files are allow-listed."""
+    return not any(fnmatch.fnmatchcase(rel, pattern) for pattern in PROVIDER_ALLOWLIST)
 
 
 NEUTRAL_SCOPE = sorted(
