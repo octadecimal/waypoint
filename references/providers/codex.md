@@ -12,7 +12,7 @@ Codex. The live tool schema and available-model list remain authoritative.
 | `worker.routine` | `Terra` or `Sol` |
 | `worker.difficult` | `Sol` or `Astra` |
 
-Resolve a family to the newest version of that family in the live model list (highest version number in the `gpt-<version>-<family>` id), and record the id that ran. As of 2026-12-11 that is `gpt-6.2-astra`, `gpt-6-luna`, `gpt-6.1-terra` and `gpt-6.2-sol`. An explicit model id from the user is a hard requirement and is not re-resolved. If no version of a family is available, follow the fallback rules in the routing policy and disclose the substitute.
+Resolve a family to the newest version of that family in the live model list (highest version number in the `gpt-<version>-<family>` id), and record the id that ran. An explicit model id from the user is a hard requirement and is not re-resolved. If no version of a family is available, follow the fallback rules in the routing policy and disclose the substitute.
 
 When available, the newest Astra with `high` effort is the planning default; use more
 effort when the problem warrants it. Astra is the high-capability planner and visual
