@@ -7,8 +7,8 @@ authoritative.
 Waypoint explicitly requests these dispatches, including explicit `effort` and a
 model more capable than the session's own where the role mapping calls for one.
 That request satisfies the `Agent` tool's rule that spawning, `effort`, and a
-costlier model need a skill or instruction asking for them. Not delegating without
-concrete tool or allowlist evidence is a routing failure, not a permitted choice.
+costlier model need a skill or instruction asking for them. Not delegating outside
+the routing policy's listed exceptions is a routing failure, not a permitted choice.
 
 ## Role mapping
 
@@ -38,8 +38,8 @@ selection above.
 | `role` | With `tier`, selects `model` from the role mapping |
 | `tier` | With `role`, selects `model` from the role mapping |
 | `effort` | `effort`, a level from the live schema |
-| `history` | `none` → a fresh agent with `subagent_type: "general-purpose"`; never `fork` when overriding the model |
-| `write_scope` | `read-only` → state it in `prompt`; the agent edits nothing |
+| `history` | `none` → a fresh agent with `subagent_type: "general-purpose"`; never `fork` when overriding the model. There is no partial-history mode: use `none` and put the needed recent context in `prompt` |
+| `write_scope` | Stated in `prompt`; `read-only` means the agent edits nothing |
 | `message` | `prompt` |
 
 Always set `subagent_type: "general-purpose"`, `model`, and `effort` explicitly.
