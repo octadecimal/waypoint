@@ -41,8 +41,8 @@ plans, skill names, and delivery checkpoint, with identical behavior.
 - A Codex regression introduced by neutralizing shared text.
 - Invented model identifiers or tool parameters; claiming a planner ran when the
   required model was unavailable.
-- A Claude-only loading mechanism (for example a SessionStart hook) where Codex
-  uses personal instructions. Both load the workflow the same way.
+- A provider where Waypoint silently fails to engage. Parity is judged by
+  behavior, not by identical loading mechanics (see "Loading on Claude Code").
 
 ## Constraints
 
@@ -154,8 +154,30 @@ concrete tool or allowlist evidence is a parity failure, exactly as on Codex.
 - Both manifests carry the same base version; a test enforces it.
 - Install on Claude Code replaces Superpowers: install and validate Waypoint,
   then remove `superpowers@claude-plugins-official`, then add the same personal
-  instruction used for Codex to `~/.claude/CLAUDE.md`. No session hook.
+  instruction used for Codex to `~/.claude/CLAUDE.md`.
 - README gains a Claude Code install section mirroring the Codex one.
+
+### Loading on Claude Code (revised 2026-12-11, owner-approved)
+
+The original design forbade a session hook so both providers would load Waypoint
+the same way. A real-tool trial disproved that: a fresh Claude Code session with
+the personal instruction in `~/.claude/CLAUDE.md` never invoked
+`waypoint:using-waypoint` and edited inline instead of dispatching a worker.
+Superpowers ships a Claude SessionStart hook for the same reason.
+
+- The Claude plugin declares a `SessionStart` hook (matcher
+  `startup|clear|compact`) inline in `.claude-plugin/plugin.json`, so Codex never
+  sees it. It runs a Node script under `scripts/` that prints Claude Code's hook
+  JSON (`hookSpecificOutput.additionalContext`) containing a short preamble
+  (Waypoint is active; the harness is Claude Code; invoke Waypoint skills with the
+  Skill tool before acting on development work) followed by the full text of
+  `skills/using-waypoint/SKILL.md`.
+- Node is already a Waypoint requirement (preview companion). If the script
+  fails, it must exit 0 with no output rather than block the session.
+- Codex keeps loading Waypoint from personal instructions; its manifest declares
+  no hook. The personal instruction text stays identical on both providers.
+- Verification adds: the hook output is valid JSON carrying the skill text, and
+  the real-tool routing trial passes on Claude Code with the hook installed.
 
 ### Cross-provider continuity
 
