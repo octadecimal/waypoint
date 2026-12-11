@@ -9,7 +9,7 @@ Dispatch a read-only reviewer with a precise requirements package and a fixed di
 
 **Core principle:** review the actual change at a named revision against the actual requirements.
 
-Read [model routing](../../references/model-routing.md) before dispatch. Use a lower-cost reviewer for a small mechanical diff, a stronger coding model for cross-file or subtle behavior, and Astra for consequential architecture, final whole-branch review, or material plan assessment. The live collaboration schema is authoritative.
+Read [model routing](../../references/model-routing.md) before dispatch. Use a lower-cost reviewer for a small mechanical diff, a stronger coding model for cross-file or subtle behavior, and the planner for consequential architecture, final whole-branch review, or material plan assessment. The live dispatch tool schema is authoritative.
 
 ## When to request review
 
@@ -43,7 +43,7 @@ The reviewer receives:
 - relevant global constraints and known deferred findings;
 - exact review scope and output contract.
 
-Use [code reviewer prompt](code-reviewer.md). Keep the worker isolated: with `collaboration.spawn_agent`, use `fork_turns: "none"` or a supported numeric history window when choosing a model. A full-history fork inherits the parent model and cannot use a model override.
+Use [code reviewer prompt](code-reviewer.md). Keep the worker isolated: use the dispatch header's `history: none` or a supported small partial history when choosing a model, as the provider file ([codex.md](../../references/providers/codex.md) or [claude-code.md](../../references/providers/claude-code.md)) translates it. A full-history fork inherits the parent model and cannot use a model override.
 
 The reviewer is read-only. It does not edit files, move HEAD, stage, commit, push, update PRs, run CI mutations, or spawn another reviewer. The main coordinator owns every Git mutation and CI decision.
 
@@ -73,6 +73,6 @@ Review does not authorize a push, PR, merge, or deployment. Carry the user's exi
 | Use `HEAD~1` for a multi-commit task | Record the task base before implementation. |
 | Reviewer edits while reviewing | Keep review read-only; coordinator routes fixes. |
 | Omit model selection | Follow the routing guide and live schema. |
-| Full-history fork with a model override | Use `none` or a numeric fork. |
+| Full-history fork with a model override | Use `history: none` or a supported partial history. |
 | Treat an earlier review as approval of later code | Re-review the changed range. |
 | Equate review with green CI or merge authority | Verify current-SHA CI; require post-test merge approval. |

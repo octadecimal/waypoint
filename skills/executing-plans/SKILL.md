@@ -37,9 +37,9 @@ implementation approval as merge approval.
 
 Resolve stale paths, harmless typos, and reversible implementation decisions during
 plan review. Material changes to architecture, scope, acceptance criteria, or task
-decomposition require Astra planning. Read
-[model routing](../../references/model-routing.md); if the current model is not
-Astra, dispatch or reuse one read-only Astra planner with the plan, spec, evidence,
+decomposition require the planner. Read
+[model routing](../../references/model-routing.md); if the coordinator does not run
+on the provider's planner model, dispatch or reuse one read-only planner with the plan, spec, evidence,
 and authorization boundary. In auto mode, apply its justified replan without asking
 again unless the new scope exceeds the user's authorization. In collaborative mode,
 return a materially expanded scope to the user.
@@ -83,7 +83,7 @@ At natural boundaries, compare completed work with the plan and spec:
 - Workspace, permission, persistence, security, and compatibility constraints still hold.
 - The working tree contains only intended changes.
 
-Use `waypoint:requesting-code-review` for substantial or risky changes. The reviewer is read-only; the coordinator applies accepted feedback using `waypoint:receiving-code-review`. Material review findings that invalidate the design return to Astra for replanning.
+Use `waypoint:requesting-code-review` for substantial or risky changes. The reviewer is read-only; the coordinator applies accepted feedback using `waypoint:receiving-code-review`. Material review findings that invalidate the design return to the planner for replanning.
 
 ## 4. Complete the plan
 
@@ -103,7 +103,7 @@ report and explicit approval for that same revision.
 | --- | --- |
 | Execute a plan-only request | Stop with the plan. |
 | Ask for separate PR approval after implementation was approved | Continue to a green PR unless an explicit local/no-push/no-PR override applies. |
-| Follow a stale plan literally | Reconcile with the checkout; send material replanning to Astra. |
+| Follow a stale plan literally | Reconcile with the checkout; send material replanning to the planner. |
 | Ask the user about every reversible detail | Make a ruling, record it, and continue. |
 | Treat coupled or one-file work as inline | Give its complete RED/GREEN cycle to one worker. |
 | Continue after a failed acceptance check | Diagnose and restore green before the next task. |

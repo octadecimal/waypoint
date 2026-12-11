@@ -7,7 +7,7 @@ description: Use when a specification or approved design needs a concrete multi-
 
 Turn an approved goal or design into a buildable plan with exact paths, interfaces, test cycles, task boundaries, review points, and delivery authority.
 
-**Planning owner:** Astra owns standalone implementation planning and material replanning. Read [model routing](../../references/model-routing.md). If the current model is Astra, plan directly. Otherwise dispatch or reuse one read-only Astra planner with the user's request, existing decisions, repository evidence, and authorization boundary. A planner does not edit code, stage, commit, push, or publish.
+**Planning owner:** The planner owns standalone implementation planning and material replanning. Read [model routing](../../references/model-routing.md). If the coordinator runs on the provider's planner model, plan directly. Otherwise dispatch or reuse one read-only planner with the user's request, existing decisions, repository evidence, and authorization boundary. A planner does not edit code, stage, commit, push, or publish.
 
 This skill is the detailed-planning phase of `waypoint:waypoint-plan`, not a second brainstorming gate. Carry accepted design decisions forward. Ask only when missing information materially changes the outcome and cannot be resolved from the repository. Plan-only stays plan-only. In auto mode, create the plan and continue with the appropriate executor without asking for the same approval again.
 
@@ -185,7 +185,7 @@ Review the complete plan against the spec:
 5. **Authorization:** ensure the mode and delivery target preserve the user's latest decision.
 6. **Execution:** ensure workers are edit-only and coordinator Git/CI ownership is explicit.
 
-For a substantial or high-risk plan, dispatch a read-only Astra plan reviewer using [plan reviewer prompt](plan-document-reviewer-prompt.md). Fix concrete gaps in the plan. A reviewer does not create a second planning authority; return material choices to the same Astra planner.
+For a substantial or high-risk plan, dispatch a read-only plan reviewer in the planner role using [plan reviewer prompt](plan-document-reviewer-prompt.md). Fix concrete gaps in the plan. A reviewer does not create a second planning authority; return material choices to the same planner.
 
 ## Handoff
 

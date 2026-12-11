@@ -30,15 +30,6 @@ PROVIDER_FILES = (
 ROLE_KEYS = {"planner", "worker.narrow", "worker.routine", "worker.difficult"}
 DISPATCH_FIELDS = {"task", "role", "tier", "effort", "history", "write_scope", "message"}
 
-NEUTRAL_SCOPE = [
-    "skills/subagent-driven-development/implementer-prompt.md",
-    "skills/subagent-driven-development/task-reviewer-prompt.md",
-    "skills/subagent-driven-development/re-review-prompt.md",
-    "skills/requesting-code-review/code-reviewer.md",
-    "skills/writing-plans/plan-document-reviewer-prompt.md",
-    "skills/waypoint-plan/spec-document-reviewer-prompt.md",
-    "skills/using-waypoint/SKILL.md",
-]
 PROVIDER_ALLOWLIST = {
     "references/providers/*.md",
     "skills/using-waypoint/references/*-tools.md",
@@ -46,6 +37,22 @@ PROVIDER_ALLOWLIST = {
     "references/superpowers-parity.md",
 }
 ASTRA_ALLOWED = "references/model-routing.md"
+
+
+def is_neutral_scope(rel: str) -> bool:
+    """Shared text must be provider-neutral; writing-skills is neutralized separately."""
+    return not rel.startswith("skills/writing-skills/") and not any(
+        fnmatch.fnmatchcase(rel, pattern) for pattern in PROVIDER_ALLOWLIST
+    )
+
+
+NEUTRAL_SCOPE = sorted(
+    rel
+    for pattern in ("skills/**/*.md", "references/**/*.md")
+    for rel in (path.relative_to(PLUGIN_ROOT).as_posix() for path in PLUGIN_ROOT.glob(pattern))
+    if is_neutral_scope(rel)
+)
+
 PROVIDER_TERMS = re.compile(
     r"spawn_agent|followup_task|fork_turns|\bgpt-[\w.-]+|\b(?:Luna|Terra|Sol)\b"
     r"|SendMessage|subagent_type|\b(?:Opus|Sonnet|Haiku|Fable)\b|\bCodex\b"
