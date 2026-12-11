@@ -30,10 +30,13 @@ session and record it; do not retry `fable` on each dispatch. If an existing
 `fable` planner fails mid-session on a follow-up, start an `opus` planner, pass it
 the prior planner's recorded decisions, and record the switch.
 Opus is a defined planner fallback, not a relabel. A coordinator runs on the
-planner model only when it runs on the model this selection picks. Only when
-neither `fable` nor `opus` is available is the planner unavailable: explain the
-limitation and ask for a planning fallback or a model switch; never relabel
-another model as the planner. Fable is never used for a worker tier.
+planner model only when it runs on the model this selection picks. Identify the
+coordinator's own model only from the model id the session states (for example
+in its system or environment information); if no model id is stated, treat the
+coordinator as not running on the planner model. Only when neither `fable` nor
+`opus` is available is the planner unavailable: explain the limitation and ask
+for a planning fallback or a model switch; never relabel another model as the
+planner. Fable is never used for a worker tier.
 
 "Astra" in a request or instruction means the planner role, which resolves to the
 selection above.

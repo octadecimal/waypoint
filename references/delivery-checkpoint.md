@@ -92,9 +92,10 @@ work or require a new approval.
    authorized work without repeating approvals. Hand off only when current-head CI
    (or the local-only verification gate) and the applicable runtime are ready.
 
-If the recorded provider differs from the current one, record that as a fact, not
-a new authorization. Treat agents owned by the other provider (workers and planner children) as unavailable;
-inspect their recorded evidence, then reassign their tasks.
+If the recorded provider differs from the current one, record that as a fact,
+not a new authorization. Treat agents owned by the other provider (workers and
+planner children) as unavailable; inspect their recorded evidence, then reassign
+their tasks at the same role and tier, using the current provider's mapping.
 
 A missing checkpoint is recoverable from live evidence. An incomplete checkpoint
 is not permission to delete a worktree, kill an unknown process, spend provider
