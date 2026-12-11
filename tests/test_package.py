@@ -22,6 +22,27 @@ EXPECTED_SKILLS = {
 }
 SEMVER = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
 MARKDOWN_LINK = re.compile(r"!?\[[^]]*\]\(([^)\s]+)(?:\s+[^)]*)?\)")
+PROVIDER_FILES = (
+    PLUGIN_ROOT / "references" / "providers" / "codex.md",
+    PLUGIN_ROOT / "references" / "providers" / "claude-code.md",
+)
+ROLE_KEYS = {"planner", "worker.narrow", "worker.routine", "worker.difficult"}
+DISPATCH_FIELDS = {"task", "role", "tier", "effort", "history", "write_scope", "message"}
+
+
+def table_keys(text: str, heading: str) -> set[str]:
+    """Return the backticked first-column keys of the table under a `## heading`."""
+    keys: set[str] = set()
+    in_section = False
+    for line in text.splitlines():
+        if line.startswith("## "):
+            in_section = line[3:].strip() == heading
+            continue
+        if in_section:
+            match = re.match(r"^\|\s*`([^`]+)`\s*\|", line)
+            if match:
+                keys.add(match[1])
+    return keys
 
 
 def prose_markdown(text: str) -> str:
@@ -165,6 +186,13 @@ class PackageTests(unittest.TestCase):
     def test_link_validation_excludes_examples_but_keeps_real_links(self) -> None:
         document = "[real](real.md)\n````md\n[example](missing.md)\n```\n````\n[after](after.md)"
         self.assertEqual(MARKDOWN_LINK.findall(prose_markdown(document)), ["real.md", "after.md"])
+
+    def test_provider_files_define_same_keys(self) -> None:
+        for path in PROVIDER_FILES:
+            text = path.read_text(encoding="utf-8")
+            with self.subTest(path=path.name):
+                self.assertEqual(table_keys(text, "Role mapping"), ROLE_KEYS)
+                self.assertEqual(table_keys(text, "Dispatch header"), DISPATCH_FIELDS)
 
 
 if __name__ == "__main__":
