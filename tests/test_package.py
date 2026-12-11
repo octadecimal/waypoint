@@ -1,10 +1,9 @@
 from __future__ import annotations
 
-import fnmatch
 import json
 import re
 import unittest
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urlparse
 
 import yaml
@@ -40,8 +39,15 @@ ASTRA_ALLOWED = "references/model-routing.md"
 
 
 def is_neutral_scope(rel: str) -> bool:
-    """Shared text must be provider-neutral; provider files are allow-listed."""
-    return not any(fnmatch.fnmatchcase(rel, pattern) for pattern in PROVIDER_ALLOWLIST)
+    """Shared text must be provider-neutral; provider files are allow-listed.
+
+    A full match is anchored at both ends and `*` stays within one path segment.
+    """
+    path = PurePosixPath(rel)
+    return not any(
+        len(path.parts) == len(PurePosixPath(pattern).parts) and path.match(pattern)
+        for pattern in PROVIDER_ALLOWLIST
+    )
 
 
 NEUTRAL_SCOPE = sorted(
@@ -53,8 +59,15 @@ NEUTRAL_SCOPE = sorted(
 
 PROVIDER_TERMS = re.compile(
     r"spawn_agent|followup_task|fork_turns|\bgpt-[\w.-]+|\b(?:Luna|Terra|Sol)\b"
-    r"|SendMessage|subagent_type|\b(?:Opus|Sonnet|Haiku|Fable)\b|\bCodex\b"
-    r"|Claude Code"
+    r"|SendMessage|subagent_type|(?i:\b(?:opus|sonnet|haiku|fable|codex|claude)\b)"
+    r"|`Agent`|\bAgent tool\b|run_in_background|task_name|reasoning_effort|collaboration\."
+)
+# Shared text links provider files by name; drop link targets and those file
+# names before matching so a link is not mistaken for provider-specific text.
+LINK_TARGET = re.compile(r"\]\([^)]*\)")
+PROVIDER_FILE_NAME = re.compile(
+    r"[\w./-]*(?:providers/[\w.-]+\.md|\b(?:codex|claude-code)(?:-tools)?\.md"
+    r"|\bpackaging-(?:codex|claude-code)\.md)"
 )
 ASTRA_TERM = re.compile(r"\bAstra\b")
 SKILL_MENTION = re.compile(r"(?<![\w$])\$[a-z][a-z0-9-]*[a-z0-9]\b")
@@ -95,7 +108,8 @@ def prose_markdown(text: str) -> str:
 
 def lint_text(text: str, rel_path: str) -> list[str]:
     """Return provider-specific terms found in shared text."""
-    found = [m[0] for m in PROVIDER_TERMS.finditer(text)]
+    neutralized = PROVIDER_FILE_NAME.sub("", LINK_TARGET.sub("]", text))
+    found = [m[0] for m in PROVIDER_TERMS.finditer(neutralized)]
     if rel_path != ASTRA_ALLOWED:
         found += [m[0] for m in ASTRA_TERM.finditer(text)]
     found += [m[0] for m in SKILL_MENTION.finditer(prose_markdown(text))]
@@ -104,7 +118,7 @@ def lint_text(text: str, rel_path: str) -> list[str]:
 
 def lint_provider_terms(path: Path) -> list[str]:
     rel = path.resolve().relative_to(PLUGIN_ROOT.resolve()).as_posix()
-    if any(fnmatch.fnmatchcase(rel, pattern) for pattern in PROVIDER_ALLOWLIST):
+    if not is_neutral_scope(rel):
         return []
     return lint_text(path.read_text(encoding="utf-8"), rel)
 
@@ -240,6 +254,17 @@ class PackageTests(unittest.TestCase):
                 self.assertEqual(table_keys(text, "Role mapping"), ROLE_KEYS)
                 self.assertEqual(table_keys(text, "Dispatch header"), DISPATCH_FIELDS)
 
+    def test_neutral_scope_covers_shared_text(self) -> None:
+        self.assertTrue(NEUTRAL_SCOPE)
+        self.assertIn("skills/waypoint-plan/SKILL.md", NEUTRAL_SCOPE)
+        self.assertIn("references/model-routing.md", NEUTRAL_SCOPE)
+
+    def test_allowlist_matching_respects_path_segments(self) -> None:
+        self.assertFalse(is_neutral_scope("references/providers/codex.md"))
+        self.assertFalse(is_neutral_scope("skills/using-waypoint/references/codex-tools.md"))
+        self.assertTrue(is_neutral_scope("references/providers/nested/extra.md"))
+        self.assertTrue(is_neutral_scope("skills/using-waypoint/references/nested/x-tools.md"))
+        self.assertTrue(is_neutral_scope("skills/writing-skills/references/sub/packaging-x.md"))
 
     def test_shared_text_is_provider_neutral(self) -> None:
         for rel in NEUTRAL_SCOPE:
@@ -251,6 +276,33 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(lint_text(fenced, "x.md"), ["spawn_agent"])
         self.assertEqual(lint_text("```\n${description}\n```\n", "x.md"), [])
         self.assertEqual(lint_text("Use $waypoint-plan.", "x.md"), ["$waypoint-plan"])
+        hits = {
+            "Use opus here.": "opus",
+            "Use SONNET here.": "SONNET",
+            "A haiku worker.": "haiku",
+            "Pick fable first.": "fable",
+            "In codex sessions.": "codex",
+            "Run claude now.": "claude",
+            "Call the `Agent` tool.": "`Agent`",
+            "Use the Agent tool.": "Agent tool",
+            "Set run_in_background.": "run_in_background",
+            "Pass task_name.": "task_name",
+            "Set reasoning_effort.": "reasoning_effort",
+            "Read collaboration.mode.": "collaboration.",
+        }
+        for text, term in hits.items():
+            with self.subTest(text=text):
+                self.assertEqual(lint_text(text, "x.md"), [term])
+        clean = (
+            "See [codex.md](providers/codex.md) and [claude-code.md](providers/claude-code.md).",
+            "Read [tools](../using-waypoint/references/claude-code-tools.md), codex-tools.md.",
+            "See packaging-codex.md and references/providers/claude-code.md.",
+            "Use [packaging](references/packaging-claude-code.md).",
+            "An agent dispatch.",
+        )
+        for text in clean:
+            with self.subTest(text=text):
+                self.assertEqual(lint_text(text, "x.md"), [])
 
     def test_checkpoint_records_provider(self) -> None:
         text = (PLUGIN_ROOT / "references" / "delivery-checkpoint.md").read_text(encoding="utf-8")
