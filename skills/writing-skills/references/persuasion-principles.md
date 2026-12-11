@@ -1,8 +1,8 @@
 # Persuasion principles for discipline skills
 
 This is an attributed summary of external research included with the upstream
-Superpowers materials. It is not current Codex product documentation, and its
-claims have not been independently revalidated for every Codex model.
+Superpowers materials. It is not current provider product documentation, and its
+claims have not been independently revalidated for every model or provider.
 
 The upstream guide cites Robert Cialdini's *Influence* (2021) and Meincke et al.,
 "Call Me A Jerk: Persuading AI to Comply with Objectionable Requests" (2025). It

@@ -1,17 +1,17 @@
-# Codex skill authoring guidance
+# Skill authoring guidance
 
 This is the practical reference for skill structure and content. It adapts useful
-ideas from the upstream Superpowers writing-skills materials to Codex. Anthropic
-product paths, model names, and runtime guarantees from the upstream source are not
-Codex documentation.
+ideas from the upstream Superpowers writing-skills materials. Product paths, model
+names, and runtime guarantees from the upstream source are not documentation for
+any provider; provider facts live in [packaging-codex.md](packaging-codex.md) and
+[packaging-claude-code.md](packaging-claude-code.md).
 
 ## Structure
 
 ```text
 skill-name/
 |-- SKILL.md
-|-- agents/
-|   `-- openai.yaml       optional UI metadata
+|-- agents/               optional provider metadata (see packaging files)
 |-- references/           conditional guidance
 |-- scripts/              deterministic reusable helpers
 `-- assets/               files copied into generated output
@@ -77,22 +77,11 @@ logic. Document whether to run it or read it, its inputs and outputs, dependenci
 and useful failure messages. Prefer standard-library implementations and portable
 forward-slash paths. Validate scripts with controlled fixtures.
 
-## UI metadata
+## Provider metadata
 
-Use `agents/openai.yaml` when display metadata is useful:
-
-```yaml
-interface:
-  display_name: "Example Skill"
-  short_description: "Describe the user-visible capability"
-  default_prompt: "Use $example-skill to handle this request."
-policy:
-  allow_implicit_invocation: true
-```
-
-Quote strings. Keep `short_description` concise. Preserve existing policy and
-dependency fields when editing. Set implicit invocation false only when explicitly
-requested.
+Display metadata, invocation names, manifests, and validators differ by provider.
+Follow [packaging-codex.md](packaging-codex.md) or
+[packaging-claude-code.md](packaging-claude-code.md) for the target provider.
 
 ## Examples and visuals
 

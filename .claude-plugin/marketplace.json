@@ -1,0 +1,15 @@
+{
+  "name": "waypoint",
+  "description": "Waypoint: planner-led workflow skills for Claude Code and Codex.",
+  "owner": {
+    "name": "octadecimal",
+    "url": "https://github.com/octadecimal"
+  },
+  "plugins": [
+    {
+      "name": "waypoint",
+      "source": "./",
+      "description": "Planner-led workflow: planning, economical workers, UI previews, TDD, debugging, reviews, worktrees, and green PR completion."
+    }
+  ]
+}

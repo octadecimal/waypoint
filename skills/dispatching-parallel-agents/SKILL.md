@@ -53,11 +53,11 @@ Workers edit only their assigned files. They do not stage, commit, push, open or
 update PRs, run CI mutations, or spawn more workers. The main coordinator owns all
 Git mutation, integration, publication, and CI decisions.
 
-Do not pass the entire conversation by default. With `collaboration.spawn_agent`, use `fork_turns: "none"` for a self-contained brief or a supported numeric string for limited recent context. A full-history fork (`"all"`) inherits the parent model and cannot take a model override. Never invent unsupported fork values.
+Do not pass the entire conversation by default. Use the dispatch header's `history: none` for a self-contained brief, or a supported small partial history for limited recent context; the provider file ([codex.md](../../references/providers/codex.md) or [claude-code.md](../../references/providers/claude-code.md)) gives the translation. A full-history fork inherits the parent model and cannot take a model override. Never invent unsupported history values.
 
 ## Dispatch concurrently
 
-Issue independent `spawn_agent` calls together when the harness supports concurrent calls. Respect the live slot limit and reserve coordinator capacity. Use explicit model and reasoning settings only when the tool schema supports them.
+Issue independent dispatch calls together when the harness supports concurrent calls. Respect the live slot limit and reserve coordinator capacity. Use explicit model and reasoning settings only when the tool schema supports them.
 
 Good brief:
 
@@ -106,6 +106,6 @@ Parallel completion is not integrated completion. A green focused test from each
 | "Fix all failures" | Give one domain, evidence, owned paths, and an output contract. |
 | Two workers edit one shared helper | Serialize or assign the helper to one worker, then hand off its interface. |
 | Worker commits its own changes | Keep workers edit-only; coordinator reviews and performs Git mutation. |
-| Full-history fork plus model override | Use `none` or a numeric fork when selecting a model. |
-| Cheapest worker for ambiguous architecture | Use Astra for planning and a model matched to the task through the routing guide. |
+| Full-history fork plus model override | Use `history: none` or a supported partial history when selecting a model. |
+| Cheapest worker for ambiguous architecture | Use the planner for planning and a model matched to the task through the routing guide. |
 | Trust each worker's tests as integration proof | Inspect all diffs and run a combined check. |

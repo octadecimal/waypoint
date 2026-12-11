@@ -1,11 +1,11 @@
 ---
 name: waypoint-plan
-description: Brainstorm and plan new projects, features, UI designs, components, and behavior changes with Astra before implementation. Replaces the original brainstorming workflow, with UI mockup previews, economical workers, and optional execution through a green PR. For finishing an existing branch, use waypoint-complete.
+description: Brainstorm and plan new projects, features, UI designs, components, and behavior changes with the planner before implementation. Replaces the original brainstorming workflow, with UI mockup previews, economical workers, and optional execution through a green PR. For finishing an existing branch, use waypoint-complete.
 ---
 
 # Waypoint Plan
 
-Turn the user's goal into verified work. Astra owns planning; one coordinator
+Turn the user's goal into verified work. The planner owns planning; one coordinator
 owns integration. Follow the repository's instructions and permissions. This
 skill explicitly permits bounded subagent delegation and model selection.
 
@@ -19,13 +19,14 @@ restart this workflow, create another planner, or broaden your authority.
 ## 1. Establish mode and planning ownership
 
 Read [model routing](../../references/model-routing.md) before any edit or dispatch.
-If the current model is Astra, plan and make visual design decisions here.
-Otherwise automatically dispatch an available Astra model as a read-only planner
+If the coordinator runs on the provider's planner model, plan and make visual
+design decisions here. Otherwise automatically dispatch an available planner
+model as a read-only planner
 with a focused brief and reuse it as the designer when visual work is needed.
-Design assignments may grant that Astra child write access only to task-owned
+Design assignments may grant that planner child write access only to task-owned
 preview files; the planner remains read-only elsewhere. Relay user answers and
 evidence to that same planner; use its plan for execution. Return material plan
-changes and the integrated result to Astra for review. A planner child returns
+changes and the integrated result to the planner for review. A planner child returns
 questions to the coordinator, performs its own assigned preview work, and never
 starts a second planner.
 
@@ -83,10 +84,10 @@ auto mode does not introduce a spec approval gate. Then use
 For visual decisions about layout, navigation, hierarchy, or interaction, use
 [UI mockup previews](../../references/ui-previews.md) at the point they help the
 user decide. Visual design, layout, interaction, mockup authoring, revision, and
-interpretation of visual feedback are Astra work even when the preview uses HTML,
-CSS, or JavaScript. The current Astra may author it directly; a non-Astra
-coordinator reuses its Astra planner/designer with the scoped preview-file authority
-above. Cheaper workers may do bounded lookup or mechanical checks, not original
+interpretation of visual feedback are planner work even when the preview uses HTML,
+CSS, or JavaScript. A coordinator running on the planner model may author it
+directly; a coordinator not running on the planner model reuses its
+planner/designer with the scoped preview-file authority above. Cheaper workers may do bounded lookup or mechanical checks, not original
 design or feedback interpretation. A requested preview is part of brainstorming,
 not production implementation. Keep conceptual questions in chat. In auto mode,
 choose a justified visual direction and continue; do not invent a new approval gate

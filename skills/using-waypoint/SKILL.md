@@ -1,6 +1,6 @@
 ---
 name: using-waypoint
-description: Use at the start of Codex development work to select the relevant Waypoint skills, establish the user's execution mode, and preserve authorization through planning, delegated work, verification, and completion.
+description: Use at the start of development work to select the relevant Waypoint skills, establish the user's execution mode, and preserve authorization through planning, delegated work, verification, and completion.
 ---
 
 # Using Waypoint
@@ -21,9 +21,10 @@ forward and read [delivery authority and CI completion](../../references/ci-comp
 Once implementation is requested or approved, the standing target is a green PR;
 preserve explicit plan-only, local-only, no-push, or no-PR limits. Design approval
 alone and skill discovery are not implementation authority. Merge, deployment,
-billing, and unrelated repositories remain outside that authority. Read
-[Codex tool guidance](references/codex-tools.md) when delegating or resuming a
-workflow.
+billing, and unrelated repositories remain outside that authority. Read the
+tool guide for the current harness: [codex-tools.md](references/codex-tools.md) or
+[claude-code-tools.md](references/claude-code-tools.md), when delegating or
+resuming a workflow. Invoke skills as the provider file states.
 
 ## Choose the entry point
 

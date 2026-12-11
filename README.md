@@ -1,8 +1,8 @@
 # Waypoint
 
-A Codex plugin for taking development work from an idea to a tested pull
-request. Astra owns planning and visual design; explicitly selected economical
-subagents implement and test the changes. The coordinator opens the PR, fixes CI
+A plugin for Codex and Claude Code that takes development work from an idea to a
+tested pull request. The planner role owns planning and visual design; explicitly
+selected economical subagents implement and test the changes. The coordinator opens the PR, fixes CI
 failures, and prepares a running application for your hands-on testing.
 
 It replaces all 14 Superpowers workflows: brainstorming, planning, execution,
@@ -12,9 +12,10 @@ complete skill inventory and preserved helpers.
 
 ## How it works
 
-1. **Understand and plan.** Astra investigates the request, resolves meaningful
-   choices, and scales the plan to the size of the change.
-2. **Preview when useful.** For UI work, Astra creates and revises mockups. Browser
+1. **Understand and plan.** The planner (Astra in Codex; Fable or Opus in Claude
+   Code) investigates the request, resolves meaningful choices, and scales the
+   plan to the size of the change.
+2. **Preview when useful.** For UI work, the planner creates and revises mockups. Browser
    previews open automatically when supported; choosing a mockup selects a design.
 3. **Implement and verify.** A suitable economical worker owns the focused
    red/green test cycle and implementation. The coordinator reviews and integrates
@@ -55,12 +56,15 @@ For example:
 Explicit skill selection remains available in the composer or by mentioning a
 skill when you want a particular entry point:
 
-| Need | Entry point |
+| Need | Entry point (Codex; Claude Code) |
 | --- | --- |
-| Brainstorm, plan, or design a UI | [Waypoint Plan](skills/waypoint-plan/SKILL.md), `$waypoint-plan` |
-| Diagnose a failure before editing | [Systematic Debugging](skills/systematic-debugging/SKILL.md), `$systematic-debugging` |
-| Finish a branch, repair CI, or perform an approved merge | [Waypoint Complete](skills/waypoint-complete/SKILL.md), `$waypoint-complete` |
-| Select the relevant development workflow | [Using Waypoint](skills/using-waypoint/SKILL.md), `$using-waypoint` |
+| Brainstorm, plan, or design a UI | [Waypoint Plan](skills/waypoint-plan/SKILL.md): `$waypoint-plan`; `waypoint:waypoint-plan` |
+| Diagnose a failure before editing | [Systematic Debugging](skills/systematic-debugging/SKILL.md): `$systematic-debugging`; `waypoint:systematic-debugging` |
+| Finish a branch, repair CI, or perform an approved merge | [Waypoint Complete](skills/waypoint-complete/SKILL.md): `$waypoint-complete`; `waypoint:waypoint-complete` |
+| Select the relevant development workflow | [Using Waypoint](skills/using-waypoint/SKILL.md): `$using-waypoint`; `waypoint:using-waypoint` |
+
+In Claude Code, invoke the namespaced name through the `Skill` tool, or describe the
+need in a natural prompt.
 
 ## Control how far it goes
 
@@ -99,14 +103,26 @@ credentials, and explicit task limits still apply.
 
 ## Model routing
 
-Astra owns architecture, planning, UI design, mockup authoring, and interpretation
-of visual feedback. If the coordinator is not Astra, it delegates those tasks to
-an available Astra planner/designer.
+The planner owns architecture, planning, UI design, mockup authoring, and
+interpretation of visual feedback. If the coordinator is not the planner, it
+delegates those tasks to an available planner/designer. If no planner is
+available, it explains and asks rather than substituting another model.
+
+| Role | Codex | Claude Code |
+| --- | --- | --- |
+| Planner/designer | Astra | Fable if available, else Opus (record which ran) |
+| Narrow worker | Luna | Haiku |
+| Routine worker | Terra or Sol | Sonnet |
+| Difficult worker | Sol or Astra | Opus |
+
+Fable is never a worker tier. Routing details live in the provider files:
+[Codex](references/providers/codex.md) and
+[Claude Code](references/providers/claude-code.md).
 
 Routine implementation, tests, and bounded investigations use an explicitly
-selected capable worker. Luna is a starting candidate for narrow tasks; Terra or
-Sol for broader implementation; harder diagnosis and review may use stronger
-models. The same worker owns coupled tests and implementation. The coordinator
+selected capable worker. The narrow tier is a starting candidate for narrow tasks;
+the routine tier for broader implementation; harder diagnosis and review may use
+stronger models. The same worker owns coupled tests and implementation. The coordinator
 owns integration, publication, and the CI loop.
 
 Selection follows the live model allowlist and task difficulty; these are routing
@@ -158,7 +174,7 @@ for one.
 
 ## Replace Superpowers completely
 
-Install and validate this plugin first, then uninstall the original through Codex:
+This section covers Codex; for Claude Code see [Install in Claude Code](#install-in-claude-code). Install and validate this plugin first, then uninstall the original through Codex:
 
 ```text
 codex plugin remove superpowers@claude-plugins-official
@@ -179,6 +195,7 @@ For development work, use waypoint:using-waypoint to select relevant
 skills. Waypoint fully replaces Superpowers; route legacy skill references
 through its replacement map. Preserve prior decisions and plan-only, local-only,
 and auto execution boundaries. Do not reinstall Superpowers or duplicate its gates.
+I request the subagent delegation and model selection that Waypoint's routing calls for.
 ```
 
 Start a new thread and verify all 14 Waypoint skills are available and the original
@@ -186,11 +203,50 @@ plugin's skills are absent. Existing threads retain already-loaded instructions.
 The original MIT notice is retained in [licenses/superpowers-MIT.txt](licenses/superpowers-MIT.txt);
 see the replacement map for source version and derivation scope.
 
-## Install locally
+## Install in Claude Code
+
+The plugin id is `waypoint@waypoint` (marketplace `waypoint`, defined in
+`.claude-plugin/marketplace.json`). Add the marketplace from a local clone or from
+GitHub, then install:
+
+```text
+claude plugin marketplace add <path-or-octadecimal/waypoint>
+claude plugin install waypoint@waypoint
+```
+
+Start a fresh session and verify all 14 `waypoint:` skills appear. Then uninstall
+the original through Claude Code:
+
+```text
+claude plugin uninstall superpowers@claude-plugins-official
+```
+
+Use the actual installed marketplace identifier if different. Do not manually
+remove plugin-cache files. Then add the same personal instruction text shown above
+to `~/.claude/CLAUDE.md`, preserving any existing content:
+
+```text
+For development work, use waypoint:using-waypoint to select relevant
+skills. Waypoint fully replaces Superpowers; route legacy skill references
+through its replacement map. Preserve prior decisions and plan-only, local-only,
+and auto execution boundaries. Do not reinstall Superpowers or duplicate its gates.
+I request the subagent delegation and model selection that Waypoint's routing calls for.
+```
+
+The Claude plugin declares a SessionStart hook (a Node script in `scripts/`) that
+loads `using-waypoint` at session start; Codex declares no hook. Node.js 22+ is
+needed for this hook as well as the preview companion.
+
+Start a new session; existing sessions retain already-loaded instructions. Validate
+a local copy with `claude plugin validate <path>`. Claude Code runs the same skills,
+gates, and delivery rules as Codex with the model mapping in
+[Model routing](#model-routing).
+
+## Install locally (Codex)
 
 This public repository can be cloned without authentication.
 The plugin uses Codex's existing tools and account;
-it contains no MCP server, session hooks, or paid API integration. Node.js 22+ is
+its Codex manifest declares no MCP server, session hooks, or paid API integration. Node.js 22+ is
 needed only for the live preview companion and JavaScript helper tools. Python
 3.12+ supports validation and the portable execution/debugging helpers. Graphviz
 is optional and needed only to render skill-authoring diagrams.

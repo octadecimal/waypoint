@@ -3,11 +3,13 @@
 Use this for one bounded implementation task. Fill every bracketed field from the task brief, ledger, and live routing guide.
 
 ```text
-collaboration.spawn_agent:
-  task_name: "implement_task_[N]"
-  fork_turns: "none"
-  model: [MODEL FROM LIVE SCHEMA]
-  reasoning_effort: [SUPPORTED EFFORT]
+dispatch:
+  task: "implement_task_[N]"
+  role: worker
+  tier: [narrow | routine | difficult, per the routing guide]
+  effort: [SUPPORTED EFFORT]
+  history: none
+  write_scope: [OWNED_PATHS]
   message: |
     Implement Task [N]: [TASK NAME]. This task contributes [ONE-LINE CONTEXT].
 
@@ -86,4 +88,4 @@ collaboration.spawn_agent:
     the reply so the coordinator can act without guessing.
 ```
 
-For fix rounds 1-3, send findings with `collaboration.followup_task` to the original worker when possible. For rounds 4-5, create a fresh stronger worker with the same brief/report paths and state how many attempts occurred.
+For fix rounds 1-3, send findings to the original worker when possible, using the provider's follow-up mechanism (see [codex.md](../../references/providers/codex.md) or [claude-code.md](../../references/providers/claude-code.md)). For rounds 4-5, create a fresh stronger worker with the same brief/report paths and state how many attempts occurred.

@@ -5,9 +5,9 @@ description: Use when an implementation plan has independent tasks that benefit 
 
 # Subagent-Driven Development
 
-Execute a plan with a fresh edit-only implementer for each independent task, a task-scoped review before integration, and an Astra whole-branch review at the end.
+Execute a plan with a fresh edit-only implementer for each independent task, a task-scoped review before integration, and a whole-branch review by the planner at the end.
 
-**Core principle:** focused worker + staged review package + coordinator-owned checkpoint + final Astra review.
+**Core principle:** focused worker + staged review package + coordinator-owned checkpoint + final planner review.
 
 The coordinator retains the plan, cross-task context, Git state, publication
 authority, and CI loop. Edit-only workers never stage, commit, push, update a PR,
@@ -15,10 +15,12 @@ mutate CI, or spawn subagents.
 
 Read [model routing](../../references/model-routing.md) before dispatching. Dispatch
 or reuse cheaper capable workers for routine code and test edits, and scale up only
-with evidence. Material planning and replanning belong to Astra. The live
-collaboration schema is authoritative: a full-history fork (`fork_turns: "all"`)
-inherits the parent model and cannot take a model override; use `"none"` or a
-supported numeric string when selecting a model.
+with evidence. Material planning and replanning belong to the planner. The live
+dispatch tool schema is authoritative: a full-history fork inherits the parent
+model and cannot take a model override; use the dispatch header's `history: none`
+or a supported small partial history when selecting a model, as
+the provider file ([codex.md](../../references/providers/codex.md) or [claude-code.md](../../references/providers/claude-code.md))
+translates it.
 
 ## Preserve mode and authority
 
@@ -39,10 +41,10 @@ approval before merge.
 2. Resolve the plan-owned artifact workspace and ledger.
 3. Read the plan/spec once and perform a cross-task consistency scan.
 4. For each task: create a brief, dispatch an implementer, stage only its owned paths, package the staged diff, review, fix and re-review, then let the coordinator commit the accepted task when authorized.
-5. Package and dispatch an Astra whole-branch review.
+5. Package and dispatch a whole-branch review by the planner.
 6. Route accepted work to `waypoint:waypoint-complete` when the delivery target includes a PR.
 
-Do not pause for routine progress permission between tasks. Stop only for an unauthorized destructive or irreversible action, unresolved security-sensitive action, material scope beyond current authority, or a plan so incomplete that every path is guesswork. In auto mode, reversible implementation rulings and Astra replans continue without another prompt.
+Do not pause for routine progress permission between tasks. Stop only for an unauthorized destructive or irreversible action, unresolved security-sensitive action, material scope beyond current authority, or a plan so incomplete that every path is guesswork. In auto mode, reversible implementation rulings and planner replans continue without another prompt.
 
 ## Setup
 
@@ -89,7 +91,7 @@ Record each material decision:
 Ruling: <decision> — <evidence/reason> — <cost if wrong>
 ```
 
-Small corrections use the spec and repository evidence. Architecture, scope, acceptance-criteria, or task-decomposition changes go to the current Astra planner or one read-only Astra child selected through the routing guide. Reuse that planner for later material replans. In auto mode, apply an in-scope replan and continue. In collaborative mode, return only scope that exceeds the approved plan.
+Small corrections use the spec and repository evidence. Architecture, scope, acceptance-criteria, or task-decomposition changes go to the current planner or one read-only planner child selected through the routing guide. Reuse that planner for later material replans. In auto mode, apply an in-scope replan and continue. In collaborative mode, return only scope that exceeds the approved plan.
 
 ## Model selection
 
@@ -98,12 +100,12 @@ Use the shared routing guide rather than duplicating a price table:
 - Complete-code transcription or a single-file mechanical edit: lowest-cost capable worker.
 - Routine implementation, integration, or investigation: balanced coding worker.
 - Subtle concurrency, persistence, security, or broad diagnosis: stronger coding model.
-- Planning, material replanning, and final whole-branch review: Astra.
+- Planning, material replanning, and final whole-branch review: the planner.
 - Task review: match model strength to the diff and consequence of error.
 - Fix rounds 4-5: fresh worker at a stronger supported tier than the stuck implementer.
 
-Specify model and reasoning effort explicitly with a focused `fork_turns: "none"`
-or supported numeric history. Routine implementation delegation is required under
+Specify model and reasoning effort explicitly with a focused `history: none` or a
+supported small partial history. Routine implementation delegation is required under
 the shared routing guide; briefing cost, task size, and coupling are not exceptions.
 
 ## Task briefs and artifacts
@@ -134,7 +136,7 @@ confirm the index and working tree contain no unexplained residue from another t
 The recorded base, not `HEAD~1`, bounds this task through review and its coordinator
 checkpoint commit.
 
-Use [implementer prompt](implementer-prompt.md). Record the worker identity so rounds 1-3 can use `collaboration.followup_task` when available.
+Use [implementer prompt](implementer-prompt.md). Record the worker identity so rounds 1-3 can use the provider's follow-up mechanism, described in the provider file ([codex.md](../../references/providers/codex.md) or [claude-code.md](../../references/providers/claude-code.md)), when available.
 
 Independent workers may run concurrently only when ownership does not overlap and
 tasks have no unfinished dependency. Follow
@@ -155,7 +157,7 @@ The worker returns:
 - `NEEDS_CONTEXT`: blocked on missing facts.
 - `BLOCKED`: cannot complete with the current scope or capability.
 
-Read the report file. For missing context, supply the missing evidence and resume. For insufficient reasoning, select a stronger supported model. For an oversized task, split it along real ownership boundaries and update the ledger. For a plan defect, obtain an Astra ruling or replan.
+Read the report file. For missing context, supply the missing evidence and resume. For insufficient reasoning, select a stronger supported model. For an oversized task, split it along real ownership boundaries and update the ledger. For a plan defect, obtain a planner ruling or replan.
 
 Never force an unchanged retry. Do not treat a worker's summary or test claim as review approval.
 
@@ -194,9 +196,9 @@ Minor findings are recorded as:
 Task N: minor deferred — <finding> — <reason>
 ```
 
-They do not enter the task fix loop, but the final Astra reviewer receives them.
+They do not enter the task fix loop, but the final planner reviewer receives them.
 
-A plan-mandated defect is still a defect. Route a conflict between review and plan to the existing Astra planner, record the ruling, then fix or preserve the implementation accordingly.
+A plan-mandated defect is still a defect. Route a conflict between review and plan to the existing planner, record the ruling, then fix or preserve the implementation accordingly.
 
 ## Fix loop
 
@@ -238,9 +240,9 @@ At round five, stop dispatching. The coordinator adjudicates each residual findi
 
 - Reviewer is wrong or the point is contestable: park it with a ruling.
 - Real but nonblocking: park it with a ruling and cost.
-- Real and load-bearing: obtain an Astra replan/ruling for the smallest safe correction. Stop only if every path exceeds authority or is guesswork.
+- Real and load-bearing: obtain a planner replan/ruling for the smallest safe correction. Stop only if every path exceeds authority or is guesswork.
 
-Every parked item stays visible to the final Astra review. No silent discard.
+Every parked item stays visible to the final planner review. No silent discard.
 
 ## Accept and checkpoint a task
 
@@ -268,9 +270,9 @@ After all task commits and integrated local checks pass:
 python <skill-dir>/scripts/review_package.py <plan-file> <MERGE_BASE> <HEAD>
 ```
 
-Dispatch an Astra reviewer using `waypoint:requesting-code-review` and its [reviewer template](../requesting-code-review/code-reviewer.md). Include the plan/spec, Global Constraints, full branch package, and every deferred minor and parked ruling. Confirm the head SHA has not changed before acting on the verdict.
+Dispatch a planner reviewer using `waypoint:requesting-code-review` and its [reviewer template](../requesting-code-review/code-reviewer.md). Include the plan/spec, Global Constraints, full branch package, and every deferred minor and parked ruling. Confirm the head SHA has not changed before acting on the verdict.
 
-If final review finds issues, send the complete set to one fix worker. The worker remains edit-only. The coordinator stages its explicit paths, generates a staged package, and performs one scoped re-review. Residual findings are adjudicated and recorded; a load-bearing design defect returns to Astra. Do not create one worker per finding or endless whole-branch review rounds.
+If final review finds issues, send the complete set to one fix worker. The worker remains edit-only. The coordinator stages its explicit paths, generates a staged package, and performs one scoped re-review. Residual findings are adjudicated and recorded; a load-bearing design defect returns to the planner. Do not create one worker per finding or endless whole-branch review rounds.
 
 Run the integrated local gate after final fixes. The coordinator creates the final authorized commit only after the scoped re-review accepts the staged change.
 
@@ -293,8 +295,8 @@ explicit approval after the user tests that exact revision.
 | "The worker can commit its own task" | Workers are edit-only; coordinator review precedes every Git mutation. |
 | "The report is detailed, so review is redundant" | Claims are not diff verification. Package the staged change. |
 | "Use `HEAD~1`" | Multi-commit or resumed tasks break that assumption; record the real base. |
-| "One more fix round" | Five rounds is the cap; adjudicate and route material defects to Astra. |
+| "One more fix round" | Five rounds is the cap; adjudicate and route material defects to the planner. |
 | "This plan says to do it, so the finding is invalid" | Plans can be wrong; the spec and current user decisions are authoritative. |
 | "Delete the workspace now that code is committed" | It remains audit and recovery evidence through delivery and testing. |
-| "Full-history fork lets the worker understand everything" | It bloats context, and model overrides do not apply to `all`; write a focused brief. |
+| "Full-history fork lets the worker understand everything" | It bloats context, and model overrides do not apply to a full-history fork; write a focused brief. |
 | "Green local tests mean the PR is ready" | `waypoint-complete` requires expected CI green on the current PR head SHA. |

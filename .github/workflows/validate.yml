@@ -24,3 +24,4 @@ jobs:
       - run: python -m pip install -r requirements-test.txt
       - run: python -m unittest discover -s tests -v
       - run: node --test tests/preview-companion.test.cjs
+      - run: node --test tests/claude-session-start.test.cjs

@@ -16,6 +16,7 @@ or explicit no-run work rather than inventing a stack.
 # <task>
 Workflow provenance: <guidance version, skill path/source, evidence captured when read;
                       loaded version unknown if unavailable; installed version separately>
+Provider / coordinator model: <provider, coordinator model, planner model that ran>
 Scope / acceptance: <outcome and remaining conditions>
 Request coverage: <original requested outcomes, later explicit exclusions,
                    verification evidence and any remaining omissions>
@@ -90,6 +91,11 @@ work or require a new approval.
 4. Update the checkpoint with the reconciled evidence and next action. Resume the
    authorized work without repeating approvals. Hand off only when current-head CI
    (or the local-only verification gate) and the applicable runtime are ready.
+
+If the recorded provider differs from the current one, record that as a fact,
+not a new authorization. Treat agents owned by the other provider (workers and
+planner children) as unavailable; inspect their recorded evidence, then reassign
+their tasks at the same role and tier, using the current provider's mapping.
 
 A missing checkpoint is recoverable from live evidence. An incomplete checkpoint
 is not permission to delete a worktree, kill an unknown process, spend provider

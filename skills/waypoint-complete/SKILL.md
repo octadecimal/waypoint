@@ -11,8 +11,9 @@ coordinator turn. Continue authorized review, repair, runtime preparation, and C
 work; stop at the actual human testing/approval boundary, not a phase transition.
 Use this independently on existing work or after Waypoint Plan. Do not repeat planning
 unless the work exposes a material scope or design decision. When that happens,
-read the routing guide and have Astra own the replan: use the current Astra model
-or automatically dispatch/reuse a read-only Astra planner. Preserve the existing
+read the routing guide and have the planner own the replan: plan directly if the
+coordinator runs on the provider's planner model, or automatically dispatch/reuse
+a read-only planner. Preserve the existing
 mode and authorization boundary; return material scope changes to the user.
 This skill authorizes bounded delegation with model selection; read
 [model routing](../../references/model-routing.md) before any repair edit.

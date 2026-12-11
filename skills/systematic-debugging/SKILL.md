@@ -75,12 +75,12 @@ hypothesis adds evidence; it is not permission to stack speculative fixes.
 
 After three unsuccessful fix attempts, stop editing. Recheck the reproduction,
 assumptions, and component boundary. If each attempt exposes new coupling or
-requires broader redesign, return the architectural decision to Astra through
-`$waypoint-plan` rather than attempting a fourth patch.
+requires broader redesign, return the architectural decision to the planner through
+[waypoint-plan](../waypoint-plan/SKILL.md) rather than attempting a fourth patch.
 
 ## 4. Fix the responsible layer
 
-For a behavior change or bug fix, use `$test-driven-development`: observe the
+For a behavior change or bug fix, use [test-driven-development](../test-driven-development/SKILL.md): observe the
 focused regression test fail for the intended reason, implement the smallest
 root-cause fix, then observe it pass. Do not claim retrospective TDD for code that
 was already written.
@@ -102,7 +102,7 @@ python scripts/find_test_polluter.py ".git" "src/**/*.test.ts" -- npm test "{tes
 Start from a clean state. The helper runs matching files in sorted order and stops
 at the first one that creates the unwanted path.
 
-Finish with `$verification-before-completion`. Verify the original symptom and the
+Finish with [verification-before-completion](../verification-before-completion/SKILL.md). Verify the original symptom and the
 appropriate surrounding suite after the last change. Report the evidence and any
 remaining uncertainty.
 

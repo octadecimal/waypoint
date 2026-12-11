@@ -3,14 +3,16 @@
 Use this after the coordinator stages only the task-owned paths and generates a staged review package.
 
 ```text
-collaboration.spawn_agent:
-  task_name: "review_task_[N]"
-  fork_turns: "none"
-  model: [MODEL FROM LIVE SCHEMA]
-  reasoning_effort: [SUPPORTED EFFORT]
+dispatch:
+  task: "review_task_[N]"
+  role: worker
+  tier: [narrow | routine | difficult, per the routing guide]
+  effort: [SUPPORTED EFFORT]
+  history: none
+  write_scope: read-only
   message: |
     Review Task [N] as a read-only gate. First judge requirements compliance,
-    then implementation quality. A separate Astra whole-branch review follows.
+    then implementation quality. A separate planner whole-branch review follows.
 
     Task brief: [BRIEF_FILE]
     Implementer report: [REPORT_FILE]
@@ -60,7 +62,7 @@ collaboration.spawn_agent:
 
     A plan can require defective code. Label such an issue `plan-mandated`; do not
     suppress it or reduce severity. The coordinator routes material replanning to
-    Astra.
+    the planner.
 
     Severity:
     - Critical: security, data loss, severe regression, broken core behavior.

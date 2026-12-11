@@ -10,7 +10,7 @@ It applies red-green-refactor to agent instructions:
 | REFACTOR | New rationalizations or gaps become narrow instruction changes. |
 
 Do not call paid model APIs, start live product sessions, or turn these scenarios
-into CI. Use the session's authorized Codex subagent surface. Before dispatching,
+into CI. Use the session's authorized subagent surface. Before dispatching,
 read [model routing](../../../references/model-routing.md) and choose the cheapest
 available worker capable of the scenario. If isolated workers are unavailable,
 record the evaluation as not run.

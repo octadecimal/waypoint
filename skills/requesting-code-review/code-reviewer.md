@@ -1,13 +1,15 @@
 # Code Reviewer Prompt Template
 
-Use this template for a task, feature, or whole-branch review. Replace every bracketed field. For final whole-branch review, choose Astra through the shared model-routing guide.
+Use this template for a task, feature, or whole-branch review. Replace every bracketed field. For final whole-branch review, use the planner role through the shared model-routing guide.
 
 ```text
-collaboration.spawn_agent:
-  task_name: "review_[short_name]"
-  fork_turns: "none"
-  model: [MODEL FROM LIVE SCHEMA]
-  reasoning_effort: [SUPPORTED EFFORT]
+dispatch:
+  task: "review_[short_name]"
+  role: [planner for a final whole-branch review, otherwise worker]
+  tier: [narrow | routine | difficult for a worker; omit for the planner]
+  effort: [SUPPORTED EFFORT]
+  history: none
+  write_scope: read-only
   message: |
     You are the read-only reviewer for [CHANGE]. Review the completed work
     against its requirements and identify issues before integration.
@@ -74,7 +76,7 @@ collaboration.spawn_agent:
 
     A plan can be wrong. If the implementation follows a defective requirement,
     label the finding plan-mandated so the coordinator can route material replanning
-    to Astra. Do not lower severity because the plan requested it.
+    to the planner. Do not lower severity because the plan requested it.
 
     ## Output
 

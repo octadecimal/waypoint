@@ -71,7 +71,7 @@ change supports the current work. Rerun the focused test after refactoring, then
 run the narrowest relevant surrounding suite.
 
 For async behavior, wait on observable conditions rather than arbitrary sleeps;
-see `$systematic-debugging`. For an unexpected failure, stop changing code and use
+see [systematic-debugging](../systematic-debugging/SKILL.md). For an unexpected failure, stop changing code and use
 that skill to find the cause.
 
 ## Evidence contract
@@ -97,5 +97,5 @@ that a regression test was added and verified instead.
 | Add broad tests for a tiny change | Failures become noisy and ownership is unclear. |
 | Skip red because the fix is obvious | Obvious fixes still need proof that the regression is captured. |
 
-Before completion, invoke `$verification-before-completion`; red-green evidence
+Before completion, invoke [verification-before-completion](../verification-before-completion/SKILL.md); red-green evidence
 does not replace the repository's build, lint, integration, or PR checks.

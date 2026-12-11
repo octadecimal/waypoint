@@ -1,6 +1,6 @@
 {
   "name": "waypoint",
-  "version": "0.1.0+codex.20260919231411",
+  "version": "0.2.0",
   "description": "Complete Codex workflow: Astra planning, economical workers, UI previews, TDD, debugging, reviews, worktrees, and green PR completion.",
   "author": {
     "name": "octadecimal",
