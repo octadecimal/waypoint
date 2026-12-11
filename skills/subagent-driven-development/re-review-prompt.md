@@ -3,11 +3,13 @@
 Use after one fix round. The package must contain the staged diff from the prior reviewed index tree to the current staged index.
 
 ```text
-collaboration.spawn_agent:
-  task_name: "rereview_task_[N]_round_[R]"
-  fork_turns: "none"
-  model: [MODEL FROM LIVE SCHEMA]
-  reasoning_effort: [SUPPORTED EFFORT]
+dispatch:
+  task: "rereview_task_[N]_round_[R]"
+  role: worker
+  tier: [narrow | routine | difficult, per the routing guide]
+  effort: [SUPPORTED EFFORT]
+  history: none
+  write_scope: read-only
   message: |
     Re-review Task [N], fix round [R]. Verify each prior finding and inspect only
     the fix diff for new breakage. This is not a fresh broad review.

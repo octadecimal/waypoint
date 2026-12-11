@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import fnmatch
 import json
 import re
 import unittest
@@ -28,6 +29,30 @@ PROVIDER_FILES = (
 )
 ROLE_KEYS = {"planner", "worker.narrow", "worker.routine", "worker.difficult"}
 DISPATCH_FIELDS = {"task", "role", "tier", "effort", "history", "write_scope", "message"}
+
+NEUTRAL_SCOPE = [
+    "skills/subagent-driven-development/implementer-prompt.md",
+    "skills/subagent-driven-development/task-reviewer-prompt.md",
+    "skills/subagent-driven-development/re-review-prompt.md",
+    "skills/requesting-code-review/code-reviewer.md",
+    "skills/writing-plans/plan-document-reviewer-prompt.md",
+    "skills/waypoint-plan/spec-document-reviewer-prompt.md",
+    "skills/using-waypoint/SKILL.md",
+]
+PROVIDER_ALLOWLIST = {
+    "references/providers/*.md",
+    "skills/using-waypoint/references/*-tools.md",
+    "skills/writing-skills/references/packaging-*.md",
+    "references/superpowers-parity.md",
+}
+ASTRA_ALLOWED = "references/model-routing.md"
+PROVIDER_TERMS = re.compile(
+    r"spawn_agent|followup_task|fork_turns|\bgpt-[\w.-]+|\b(?:Luna|Terra|Sol)\b"
+    r"|SendMessage|subagent_type|\b(?:Opus|Sonnet|Haiku|Fable)\b|\bCodex\b"
+    r"|Claude Code"
+)
+ASTRA_TERM = re.compile(r"\bAstra\b")
+SKILL_MENTION = re.compile(r"(?<![\w$])\$[a-z][a-z0-9-]*[a-z0-9]\b")
 
 
 def table_keys(text: str, heading: str) -> set[str]:
@@ -61,6 +86,22 @@ def prose_markdown(text: str) -> str:
         if fence is None:
             lines.append(line)
     return "\n".join(lines)
+
+
+def lint_text(text: str, rel_path: str) -> list[str]:
+    """Return provider-specific terms found in shared text."""
+    found = [m[0] for m in PROVIDER_TERMS.finditer(text)]
+    if rel_path != ASTRA_ALLOWED:
+        found += [m[0] for m in ASTRA_TERM.finditer(text)]
+    found += [m[0] for m in SKILL_MENTION.finditer(prose_markdown(text))]
+    return found
+
+
+def lint_provider_terms(path: Path) -> list[str]:
+    rel = path.resolve().relative_to(PLUGIN_ROOT.resolve()).as_posix()
+    if any(fnmatch.fnmatchcase(rel, pattern) for pattern in PROVIDER_ALLOWLIST):
+        return []
+    return lint_text(path.read_text(encoding="utf-8"), rel)
 
 
 class PackageTests(unittest.TestCase):
@@ -193,6 +234,18 @@ class PackageTests(unittest.TestCase):
             with self.subTest(path=path.name):
                 self.assertEqual(table_keys(text, "Role mapping"), ROLE_KEYS)
                 self.assertEqual(table_keys(text, "Dispatch header"), DISPATCH_FIELDS)
+
+
+    def test_shared_text_is_provider_neutral(self) -> None:
+        for rel in NEUTRAL_SCOPE:
+            with self.subTest(path=rel):
+                self.assertEqual(lint_provider_terms(PLUGIN_ROOT / rel), [])
+
+    def test_lint_scans_fenced_blocks(self) -> None:
+        fenced = "```text\nspawn_agent:\n```\n"
+        self.assertEqual(lint_text(fenced, "x.md"), ["spawn_agent"])
+        self.assertEqual(lint_text("```\n${description}\n```\n", "x.md"), [])
+        self.assertEqual(lint_text("Use $waypoint-plan.", "x.md"), ["$waypoint-plan"])
 
 
 if __name__ == "__main__":

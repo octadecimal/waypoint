@@ -10,9 +10,14 @@ Use the shared model-routing guide; this is a read-only review, not approval
 to implement, publish, or merge.
 
 ```
-Read-only Codex subagent:
-  description: "Review spec document"
-  prompt: |
+dispatch:
+  task: "Review spec document"
+  role: worker
+  tier: [narrow | routine | difficult, per the routing guide]
+  effort: [SUPPORTED EFFORT]
+  history: none
+  write_scope: read-only
+  message: |
     You are a spec document reviewer. Verify this spec is complete and ready for planning.
 
     **Spec to review:** [SPEC_FILE_PATH]

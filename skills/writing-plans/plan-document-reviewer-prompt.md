@@ -1,15 +1,16 @@
 # Plan Document Reviewer Prompt Template
 
-Use this after a substantial plan is complete. The reviewer is read-only and uses Astra because plan assessment is architectural work.
+Use this after a substantial plan is complete. The reviewer is read-only and uses the planner role because plan assessment is architectural work.
 
 ```text
-collaboration.spawn_agent:
-  task_name: "review_plan"
-  fork_turns: "none"
-  model: "gpt-6-astra"  # only when present in the live schema
-  reasoning_effort: "high"  # or another supported level warranted by risk
+dispatch:
+  task: "review_plan"
+  role: planner
+  effort: high  # or another supported level warranted by risk
+  history: none
+  write_scope: read-only
   message: |
-    You are the read-only Astra reviewer for an implementation plan.
+    You are the read-only planner reviewer for an implementation plan.
 
     Plan: [PLAN_FILE]
     Spec or decision source: [SPEC_OR_REQUIREMENTS]
@@ -47,4 +48,4 @@ collaboration.spawn_agent:
     - [nonblocking improvement]
 ```
 
-If the live schema does not offer `gpt-6-astra`, follow the shared routing guide rather than inventing a model identifier or silently calling another model Astra.
+If the planner is unavailable, follow the shared routing guide rather than inventing a model identifier or silently relabeling another model as the planner.
