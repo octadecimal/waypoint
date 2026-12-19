@@ -15,6 +15,9 @@ const terminal = state => assignmentStates.indexOf(state) >= 3;
 const matches = (value, pattern) => typeof value === 'string' && pattern.test(value);
 const isTime = (value, now) => Number.isSafeInteger(value) && value >= 0 && value <= now;
 
+/** A task's last checkpoint in one line. Only the 4.0 dashboard shows it, with the time of its report. */
+export const MAX_NOTE_LENGTH = 120;
+
 export const MILESTONE_KINDS = Object.freeze(['pr-opened', 'ci-green', 'pr-merged', 'plan-finished']);
 const milestoneKinds = new Set(MILESTONE_KINDS);
 const planNamePattern = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/;
@@ -109,6 +112,8 @@ const CARRY_FORWARD_FIELDS = [
   'learning',
   'poolIds',
   'sequence',
+  'note',
+  'noteAt',
 ];
 
 const STALE_LOCK_MS = 30_000;
@@ -165,6 +170,11 @@ export function sanitizeAttempt(record, observedAt, now) {
   if (subscription !== undefined) attempt.subscription = subscription;
   const rationale = printableField(record.rationale, 400);
   if (rationale !== undefined) attempt.rationale = rationale;
+  const note = printableField(record.note, MAX_NOTE_LENGTH);
+  if (note !== undefined) {
+    attempt.note = note;
+    attempt.noteAt = isTime(record.noteAt, observedAt) ? record.noteAt : observedAt;
+  }
   if (record.learning && typeof record.learning === 'object' && !Array.isArray(record.learning)) {
     const summary = printableField(record.learning.summary, 160);
     if (summary !== undefined) {

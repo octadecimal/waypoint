@@ -33,7 +33,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 RECORD = "build.json"
 # Built modules that may start a program. A slice that adds one names it here and says which program.
-MAY_START_PROGRAMS: frozenset[str] = frozenset()
+# `library.mjs` holds the libraries in `tools/`, which start Git.
+MAY_START_PROGRAMS: frozenset[str] = frozenset({"library.mjs"})
 STARTS_PROGRAMS = {"node:child_process", "node:cluster"}
 
 # The checks below read text, so each pattern leaves out a name that comes right after a quote: that is text

@@ -48,6 +48,7 @@ export const REVIEWED_PACKAGES: ReadonlyMap<string, string> = new Map(Object.ent
   "json-schema-ref-resolver": "MIT",
   "json-schema-traverse": "MIT",
   "light-my-request": "BSD-3-Clause",
+  "marked": "MIT",
   "on-exit-leak-free": "MIT",
   "pino": "MIT",
   "pino-std-serializers": "MIT",

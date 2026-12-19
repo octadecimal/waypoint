@@ -12,6 +12,7 @@ import { resolveHooksStatus, setActivityHooks } from './hooks-config.mjs';
 import { dashboardServe, dashboardStatus, dashboardStop } from './launcher.mjs';
 import {
   assignmentStates,
+  MAX_NOTE_LENGTH,
   printableField,
   publishObservation,
   readObservations,
@@ -30,7 +31,7 @@ const usage = [
   '       upshot dashboard resolve [PATH]',
   '       upshot dashboard remove ID_OR_ROOT',
   '       upshot dashboard publish FILE [--worktree PATH]',
-  '       upshot dashboard publish --run RUN_UUID --id TASK_ID --attempt ATTEMPT_ID --state STATE [--project ID | --project-path PATH] [--kind plan|review] [--slice PLAN/ID] [--title TEXT] [--model MODEL_ID] [--actual-model MODEL_ID] [--harness HARNESS] [--worktree PATH] [--started-at MS] [--ended-at MS] [--observed-at MS] [--rationale TEXT] [--subscription TEXT] [--pool POOL_ID]...',
+  '       upshot dashboard publish --run RUN_UUID --id TASK_ID --attempt ATTEMPT_ID --state STATE [--project ID | --project-path PATH] [--kind plan|review] [--slice PLAN/ID] [--title TEXT] [--model MODEL_ID] [--actual-model MODEL_ID] [--harness HARNESS] [--worktree PATH] [--started-at MS] [--ended-at MS] [--observed-at MS] [--note TEXT] [--rationale TEXT] [--subscription TEXT] [--pool POOL_ID]...',
   '       upshot dashboard t3-publish FILE',
   '       upshot dashboard capacity save --provider <codex|claude|antigravity|manual> FILE',
   '       upshot dashboard capacity list',
@@ -64,6 +65,7 @@ const options = {
     'started-at': { type: 'string' },
     'ended-at': { type: 'string' },
     'observed-at': { type: 'string' },
+    note: { type: 'string' },
     rationale: { type: 'string' },
     subscription: { type: 'string' },
     pool: { type: 'string', multiple: true },
@@ -161,6 +163,7 @@ const PUBLISH_FLAG_KEYS = [
   'started-at',
   'ended-at',
   'observed-at',
+  'note',
   'rationale',
   'subscription',
   'pool',
@@ -231,6 +234,9 @@ function runPublish(registry, values, positionals, now) {
   }
   if (values.subscription !== undefined && printableField(values.subscription, 80) === undefined) {
     throw new Error('Invalid --subscription: expected printable text (1-80 chars, no control characters).');
+  }
+  if (values.note !== undefined && printableField(values.note, MAX_NOTE_LENGTH) === undefined) {
+    throw new Error('Invalid --note: expected printable text (1-120 chars, no control characters).');
   }
   if (values.rationale !== undefined && printableField(values.rationale, 400) === undefined) {
     throw new Error('Invalid --rationale: expected printable text (1-400 chars, no control characters).');
@@ -315,6 +321,7 @@ function runPublish(registry, values, positionals, now) {
   if (values['actual-model'] !== undefined) assignment.actualModelId = values['actual-model'];
   if (values.harness !== undefined) assignment.harness = values.harness;
   if (values.subscription !== undefined) assignment.subscription = values.subscription;
+  if (values.note !== undefined) assignment.note = values.note;
   if (values.rationale !== undefined) assignment.rationale = values.rationale;
   if (values.pool !== undefined) assignment.poolIds = values.pool;
   if (worktreeKey !== undefined) assignment.worktreeKey = worktreeKey;

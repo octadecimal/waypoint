@@ -1,6 +1,6 @@
 {
   "extends": "../tsconfig.base.json",
-  "compilerOptions": { "types": ["node"], "tsBuildInfoFile": "../node_modules/.cache/types/tests.tsbuildinfo" },
+  "compilerOptions": { "types": ["node"], "allowJs": true, "tsBuildInfoFile": "../node_modules/.cache/types/tests.tsbuildinfo" },
   "include": ["**/*.ts"],
   "references": [{ "path": "../shared" }, { "path": "../server" }, { "path": "../cli" }, { "path": "../client" }, { "path": "../build" }]
 }

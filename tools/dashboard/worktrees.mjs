@@ -166,7 +166,8 @@ function resolveProjectDefaultOid(root, deps, gitOptions, knownHeadOid) {
 
 /**
  * Inspect linked Git worktrees for a registered repository root using strictly offline,
- * read-only, fail-closed Git plumbing and display-safe output fields.
+ * read-only, fail-closed Git plumbing and display-safe output fields. `options.onWorktree` receives what
+ * the output leaves out about each verified worktree: its path, full commit and the filter settings to use there.
  */
 export function inspectProjectWorktrees(root, options = {}) {
   const deps = {
@@ -378,6 +379,9 @@ export function inspectProjectWorktrees(root, options = {}) {
       dirty = null;
     }
 
+    options.onWorktree?.({
+      id, branch, path: canonicalWorktreePath, headOid, defaultOid, ahead, dirty, filterArgs: filters.args,
+    });
     return { id, label, branch, head, detached, locked, prunable, dirty, ahead, behind };
   });
 

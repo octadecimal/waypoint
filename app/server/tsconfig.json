@@ -1,6 +1,12 @@
 {
   "extends": "../tsconfig.base.json",
-  "compilerOptions": { "types": ["node"], "tsBuildInfoFile": "../node_modules/.cache/types/server.tsbuildinfo" },
-  "include": ["**/*.ts"],
+  "compilerOptions": {
+    "types": ["node"],
+    "allowJs": true,
+    "checkJs": false,
+    "rootDir": "../..",
+    "tsBuildInfoFile": "../node_modules/.cache/types/server.tsbuildinfo"
+  },
+  "include": ["**/*.ts", "../../tools/dashboard/*.mjs", "../../tools/dashboard/*.cjs", "../../tools/plans/*.mjs", "../../tools/routing/*.mjs"],
   "references": [{ "path": "../shared" }]
 }

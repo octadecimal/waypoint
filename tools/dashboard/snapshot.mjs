@@ -133,9 +133,10 @@ function deduplicateAndSortMilestones(rawMilestones) {
   });
 }
 
-function projectPlans(entry, githubRepo, gitRoot) {
+function projectPlans(entry, githubRepo, gitRoot, onPlans) {
   try {
     const { loaded, sources, historyAnchor } = loadProjectPlans(entry.path, { gitRoot });
+    onPlans?.(loaded);
     if (!loaded) return { slices: null, sources };
     const declaredFields = sliceFields(loaded.indexText).fields;
     const history = historyAnchor?.commitOid
@@ -152,9 +153,9 @@ function projectPlans(entry, githubRepo, gitRoot) {
   }
 }
 
-function projectWorktrees(entry, gitRoot) {
+function projectWorktrees(entry, gitRoot, onWorktree) {
   try {
-    return inspectProjectWorktrees(entry?.path, { gitRoot });
+    return inspectProjectWorktrees(entry?.path, { gitRoot, onWorktree });
   } catch {
     return { worktrees: [], sources: { worktrees: 'unavailable' } };
   }
@@ -248,10 +249,12 @@ function deduplicateRecords(latest, details, projectObservedAt, now) {
   return latest.filter(record => !suppressed.has(record));
 }
 
-function describeProject(entry, source, now) {
-  const gitRoot = inspectLocalGitRoot(entry?.path);
-  const { slices, sources: planSources, history } = projectPlans(entry, source?.githubRepo, gitRoot);
-  const { worktrees, sources: worktreeSources } = projectWorktrees(entry, gitRoot);
+function describeProject(entry, source, now, { taskDetails, onPlans, onWorktree, remember }) {
+  const gitRoot = remember('root', () => inspectLocalGitRoot(entry?.path));
+  const { slices, sources: planSources, history } = remember('plans', () => (
+    projectPlans(entry, source?.githubRepo, gitRoot, onPlans)));
+  const { worktrees, sources: worktreeSources } = remember('worktrees', () => (
+    projectWorktrees(entry, gitRoot, onWorktree)));
   const byRef = keyed(slices?.slices, 'ref');
   const planByName = new Map(list(slices?.plans).map(plan => [plan.name, plan]));
   const planBySlug = new Map(list(slices?.plans).map(plan => [plan.name.replace(/\.md$/, ''), plan]));
@@ -449,6 +452,9 @@ function describeProject(entry, source, now) {
     const ciGreenAt = preserved?.ciGreenAt !== undefined ? iso(preserved.ciGreenAt) : undefined;
     return {
       ...(isSession ? { id: record.id, kind: 'session' } : {}),
+      ...(taskDetails ? {
+        id: record.id, attemptId: text(record.attemptId), note: text(record.note), noteAt: iso(record.noteAt) ?? undefined,
+      } : {}),
       title: slice?.title ?? text(task?.title) ?? 'Assignment',
       sliceRef,
       status: record.state,
@@ -577,10 +583,34 @@ function joinCapacity(observed, projects, workspacePoolIds, now) {
   return { pools: [...pools.values()], capacitySource: status };
 }
 
-/** Project and capacity readers share one explicit refresh clock and one allowlist. */
-export function buildDashboardSnapshot(entries, evidence, projectId, now = Date.now()) {
+/**
+ * Project and capacity readers share one explicit refresh clock and one allowlist.
+ *
+ * The 4.0 dashboard runs this from a bundle, which has no plugin folder around it, so `buildInfo` can replace
+ * what is read from there. `taskDetails` adds each task's ID, attempt and last note. `onPlans` and
+ * `onWorktree` receive the loaded plan text, and each verified worktree, that the snapshot itself leaves out.
+ * `remember` can give back a copy of what Git said before, instead of calling the function that asks it again.
+ *
+ * @param {any[]} entries
+ * @param {any} evidence
+ * @param {string | undefined} projectId
+ * @param {number} [now]
+ * @param {{
+ *   buildInfo?: { upshotVersion: string | null, buildHash: string | null },
+ *   taskDetails?: boolean,
+ *   onPlans?: (loaded: unknown) => void,
+ *   onWorktree?: (worktree: unknown) => void,
+ *   remember?: (part: string, read: () => unknown) => any,
+ * }} [options]
+ */
+export function buildDashboardSnapshot(entries, evidence, projectId, now = Date.now(), {
+  buildInfo = readBuildInfo(), taskDetails = false, onPlans, onWorktree,
+  remember = (_part, read) => read(),
+} = {}) {
   const sources = keyed(evidence?.projects, 'id');
-  const work = entries.map(entry => describeProject(entry, sources.get(entry.id), now));
+  const work = entries.map(entry => describeProject(entry, sources.get(entry.id), now, {
+    taskDetails, onPlans, onWorktree, remember,
+  }));
   const capacity = joinCapacity(evidence?.capacity, work, evidence?.workspacePoolIds, now);
   const projects = work.map(item => item.project);
   const activeCount = {
@@ -588,7 +618,7 @@ export function buildDashboardSnapshot(entries, evidence, projectId, now = Date.
       ? 'complete' : 'incomplete',
     verified: projects.reduce((sum, project) => sum + project.activeCount.verified, 0),
   };
-  const { upshotVersion, buildHash } = readBuildInfo();
+  const { upshotVersion, buildHash } = buildInfo;
   return {
     version: 1,
     ...(upshotVersion ? { upshotVersion } : {}),
@@ -712,10 +742,10 @@ export function summarizeLearningOutcomes(outcomes, { enabled = false, chosen = 
   };
 }
 
-async function readLearningInsights(home) {
+async function readLearningInsights(home, openStore) {
   try {
-    const { openLearningStore } = await import('../routing/learning.mjs');
-    const state = openLearningStore(home).inspect();
+    const open = openStore ?? (await import('../routing/learning.mjs')).openLearningStore;
+    const state = open(home).inspect();
     return summarizeLearningOutcomes(state.outcomes, { enabled: state.enabled, chosen: state.chosen });
   } catch (error) {
     return {
@@ -823,10 +853,13 @@ function readRoutingInsights(entries, home, now) {
   };
 }
 
-/** Opt-in personal insights builder (lazy-loads learning store so plans commands avoid node:sqlite). */
-export async function buildDashboardInsights(entries, home = homedir(), now = Date.now()) {
+/**
+ * Opt-in personal insights builder. It loads the learning store only here, so plans commands avoid node:sqlite.
+ * A caller without the plugin folder passes its own `openLearningStore`.
+ */
+export async function buildDashboardInsights(entries, home = homedir(), now = Date.now(), { openLearningStore } = {}) {
   const [learning, routing] = await Promise.all([
-    readLearningInsights(home),
+    readLearningInsights(home, openLearningStore),
     Promise.resolve(readRoutingInsights(entries, home, now)),
   ]);
   return {
