@@ -40,6 +40,8 @@ const REFUSED: readonly [string, string, string, string][] = [
   ["another module starts programs", "server/index.ts", 'import { spawn } from "node:child_process"; spawn("git");', BOUNDARY],
   ["a program module without its prefix", "cli/index.ts", 'await import("child_process");', BOUNDARY],
   ["the server loads an HTTP client", "server/index.ts", 'import "node:https";', BOUNDARY],
+  ["a command calls a server by itself", "cli/next/index.ts", 'import "node:http";', BOUNDARY],
+  ["the loopback module reaches further", "cli/loopback/index.ts", 'import "node:https";', BOUNDARY],
   ["a command loads a hidden way to import", "cli/index.ts", 'import { createRequire } from "node:module"; createRequire("x");', BOUNDARY],
   ["an import by a computed name", "server/index.ts", "export const a = (name: string) => import(name);", BOUNDARY],
   ["the server fetches", "server/index.ts", 'export const a = fetch("/");', "no-restricted-globals"],
@@ -72,6 +74,7 @@ const ALLOWED: readonly [string, string, string][] = [
   ["a command imports a server area", "cli/index.ts", 'import "../server/build-info/index.ts";'],
   ["the server imports a 3.x library", "server/snapshots/index.ts", 'import "../../../tools/dashboard/snapshot.mjs";'],
   ["the program module starts programs", "server/programs/index.ts", 'import { spawn } from "node:child_process"; spawn("git");'],
+  ["the loopback module calls a server on this machine", "cli/loopback/index.ts", 'import { request } from "node:http"; request({ port: 1 });'],
   ["the client fetches", "client/main.tsx", 'export const a = fetch("/");'],
   ["a documented proof that a case is refused", "tests/unit/x.test.ts", "// @ts-expect-error a number is not a string here\nexport const a: string = 1;"],
 ];

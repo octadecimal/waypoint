@@ -33,7 +33,9 @@ ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 RECORD = "build.json"
 # Built modules that may start a program. A slice that adds one names it here and says which program.
-MAY_START_PROGRAMS: frozenset[str] = frozenset()
+# `programs.mjs` holds app/server/programs: it starts the dashboard's own server with the same Node.js, and
+# the system's browser opener.
+MAY_START_PROGRAMS: frozenset[str] = frozenset({"programs.mjs"})
 STARTS_PROGRAMS = {"node:child_process", "node:cluster"}
 
 # The checks below read text, so each pattern leaves out a name that comes right after a quote: that is text
@@ -127,17 +129,19 @@ def import_problems(dist: Path) -> list[str]:
 # ---- Running the built files the way each host stores them -----------------------------------------
 
 PROBE = """
+import fs from "node:fs";
 import { Worker } from "node:worker_threads";
 import { pathToFileURL } from "node:url";
 const folder = pathToFileURL(process.argv[1] + "/");
 const { createServer } = await import(new URL("server.mjs", folder));
 const server = createServer();
-for (const path of ["/", "/app.js", "/api/build"]) {
-  const { statusCode } = await server.inject(path);
-  if (statusCode !== 200) throw new Error(`${path} answered ${statusCode}`);
+const address = await server.listen({ host: "127.0.0.1", port: 0 });
+for (const path of ["/", "/app.js"]) {
+  const { status } = await fetch(address + path, { headers: { connection: "close" } });
+  if (status !== 200) throw new Error(`${path} answered ${status}`);
 }
-const { build } = (await server.inject("/api/build")).json();
 await server.close();
+const { build } = JSON.parse(fs.readFileSync(new URL("build.json", folder), "utf8"));
 const worker = new Worker(new URL("worker.mjs", folder), { execArgv: [] });
 const started = await new Promise((resolve, reject) => worker.once("message", resolve).once("error", reject));
 if (started.build !== build) throw new Error("the worker reports another build");

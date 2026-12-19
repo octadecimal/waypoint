@@ -2,10 +2,12 @@ import { hookstate, useHookstate } from "@hookstate/core";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useEffect, useState } from "react";
 import { NavLink, Outlet } from "react-router";
-import { z } from "zod";
+
+import { sessionSchema } from "../../shared/sign-in.ts";
+import { ask } from "../connection/index.ts";
+import { endSignIn, reportProblem } from "../sign-in/index.tsx";
 
 const taps = hookstate(0);
-const buildSchema = z.object({ build: z.string(), version: z.string() });
 const button = "min-h-11 rounded-lg bg-emerald-800 px-4 font-medium text-white focus-visible:outline-2";
 const link = "inline-flex min-h-11 items-center underline aria-[current=page]:font-semibold";
 
@@ -21,6 +23,9 @@ export function ProofLayout() {
         <NavLink className={link} to="/second">
           Second page
         </NavLink>
+        <button className={link} type="button" onClick={() => { void endSignIn(); }}>
+          Sign out
+        </button>
       </nav>
       <main>
         <Outlet />
@@ -62,12 +67,13 @@ export function SecondPage() {
 function BuildLine(props: React.HTMLAttributes<HTMLParagraphElement>) {
   const [text, setText] = useState("Reading the build");
   useEffect(() => {
-    const leaving = new AbortController();
-    fetch("/api/build", { signal: leaving.signal })
-      .then(async (response) => buildSchema.parse(await response.json()))
-      .then(({ version, build }) => { setText(`${version}, build ${build}`); })
-      .catch(() => { if (!leaving.signal.aborted) setText("The build could not be read. Close this and try again."); });
-    return () => { leaving.abort(); };
+    let shown = true;
+    ask("GET", "/api/session", sessionSchema)
+      .then(({ version, build }) => { if (shown) setText(`${version}, build ${build}`); })
+      .catch((error: unknown) => {
+        if (shown && !reportProblem(error)) setText("The build could not be read. Close this and try again.");
+      });
+    return () => { shown = false; };
   }, []);
   return <p {...props} className="my-4">{text}</p>;
 }

@@ -78,13 +78,15 @@ one that does.
 - `npm run check` runs the lint, type and unit checks. The lint rules hold the
   boundaries: the client never imports the server, areas meet through their
   `index.ts`, one module may start programs, and the server and commands make no
-  outbound call. A comment cannot turn a rule off.
+  outbound call. One module, `app/cli/loopback/`, lets a command ask the server on
+  the same machine. A comment cannot turn a rule off.
 - `npm run build` writes a build to `app/.build/`, which Git ignores.
   `npm run build -- --dist` replaces `dist/`. Only a slice or release that
   [AGENTS.md](../AGENTS.md#application-code) names commits that.
-- `npm run journeys` builds and then opens the built page in a browser: Chromium, or
-  the installed Edge on Windows. Elsewhere, run `npx playwright install chromium`
-  once.
+- `npm run journeys` builds, runs the built command and server in temporary home
+  folders, and opens the page in Chromium and Firefox. Windows uses the installed
+  Edge and leaves Firefox out, unless `PLAYWRIGHT_BROWSERS_PATH` names a folder that
+  has it. Elsewhere, run `npx playwright install chromium firefox` once.
 - A package whose code ends up in the build must be in `app/build/packages.ts` with
   its license. The build fails for one that is not, that states another license,
   or that has no license text.

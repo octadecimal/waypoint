@@ -41,6 +41,7 @@ export async function buildNode(out: string, plugins: Plugin[]): Promise<void> {
     input: {
       command: "cli/index.ts",
       server: "server/index.ts",
+      serve: "server/serve.ts",
       worker: "server/worker.ts",
     },
     platform: "node",
@@ -55,7 +56,8 @@ export async function buildNode(out: string, plugins: Plugin[]): Promise<void> {
       entryFileNames: "[name].mjs",
       chunkFileNames: "[name].mjs",
       codeSplitting: {
-        groups: groupByPackage({
+        // Programs start from a module of their own, which the package checks allow by name.
+        groups: [{ name: "programs", test: /[\\/]server[\\/]programs[\\/]/, priority: 100 }, ...groupByPackage({
           zod: ["zod"],
           uri: ["fast-uri"],
           ajv: ["ajv"],
@@ -65,7 +67,7 @@ export async function buildNode(out: string, plugins: Plugin[]): Promise<void> {
           routing: ["find-my-way", "semver", "ret", "safe-regex2", "fast-querystring"],
           requests: ["light-my-request", "cookie", "set-cookie-parser", "avvio", "ipaddr.js", "secure-json-parse", "toad-cache"],
           fastify: ["fastify"],
-        }),
+        })],
       },
     },
   });

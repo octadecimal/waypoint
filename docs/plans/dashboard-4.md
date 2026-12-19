@@ -519,43 +519,32 @@ while a slow snapshot runs. The 3.x dashboard tests pass unchanged.
 
 ### Slice 3: Server and PC sign-in
 
-- **Status:** in progress
+- **Status:** merged in #248
 - **Merge:** on green
 - **Depends on:** Slice 1
 
-Picked for a build from merged Plan PR https://github.com/octadecimal/upshot/pull/244
-(cd8c24eb8c93cf4744823daa5807b603e6ad9c14) on 2026-12-19.
+`upshot dashboard next` starts this person's one server, makes it prove itself and opens a
+signed-in page. `--no-open` prints the link, and `status`, `stop` and `sign-out` manage the
+server. Every request passes one layer of checks before any route.
 
-**Outcome** `upshot dashboard next` starts the Fastify server on this PC, proves
-which server it reached, and opens a signed-in page.
+Rules:
 
-The slice covers:
-
-- The PC listener, the route and service structure, typed errors with no internal
-  detail, security headers, body limits, and the checks in
-  [Security model](#security-model) as one layer that runs before any route.
-- Every route declares its audience, PC only or PC and phone. PC only is the default.
-  Slice 16 registers only the second kind on the device listener.
-- The installation key, the proof and its check in the command and the page.
-- PC sign-in with tokens held in memory for at most 30 days, sign-out, and a command
-  that ends every session. A refusal says whether the session ended or the person
-  signed out, because only the second clears drafts.
-- One server per user: a lock with an owner check, the port saved so the address
-  stays the same, the move to another port in the threat table, and recovery from a
-  stale lock. The 3.x server keeps its own folder and port.
-- `next`, `next status` and `next stop`, and the empty modules that the shared files
-  table names.
-- A clean stop: streams close, writes finish, the database closes, within five seconds.
-- A test that the server makes no outbound connection, run against a fresh build.
-
-**Verify** Tests send a wrong `Host`, a wrong, missing and `null` `Origin`, a form
-post, a cross-site request, no token, a reused and an expired ticket, an oversized
-body and a request with Tailscale headers, and expect a refusal from each. Two starts
-at once leave one server. A foreign program on the port is never sent a ticket. A
-browser test in Chromium and Firefox stops the server with a page open, puts another
-program on its port, and shows that the program receives no token and no text. A token
-from before a restart is refused. A page on another local port reads nothing. The
-address holds no ticket after sign-in.
+- An area fills its own `app/server/<area>/index.ts` and `app/cli/<area>/index.ts`. The lists
+  that register them do not change.
+- Make a route with `route` in `app/server/http`. It needs a session and is PC only unless it
+  says `audience: "pc-and-phone"`. Only proving, signing in and Upshot's commands use
+  `routeWithoutSession`. Refuse with a `Problem`, whose message the person may read.
+- The page calls the server only through `ask` in `app/client/connection`, which checks the
+  proof before each request. Save data in the browser under a name that starts with
+  `upshot.`, so that a sign-out deletes it.
+- `SESSION_ENDED` and `SIGNED_OUT` in `app/shared/sign-in.ts` differ: only the second clears drafts.
+- Give the stop each thing to close with `stop.add("streams" | "writes" | "database", close)`.
+- Files go in `openPrivateFolder`. SQLite holds `server.lock` while a server runs, so a crash
+  leaves no stale lock. Never replace that file.
+- Only `app/cli/loopback` may call a server, and it takes a port and no host. Log event
+  names, counts and codes only.
+- A process test uses `Installation` in `app/tests/journeys/built-server.ts`, which has a home
+  folder of its own.
 
 ### Slice 4: Live stream and connection state
 

@@ -3,7 +3,7 @@ import { expect } from "@playwright/test";
 
 import { test } from "./built-server.ts";
 
-test("the built page runs each client library @smoke", async ({ page }) => {
+test("the built page runs each client library @smoke", async ({ installation, page }) => {
   const problems: string[] = [];
   page.on("console", (message) => {
     const missingIcon = message.location().url.endsWith("/favicon.ico");
@@ -11,7 +11,7 @@ test("the built page runs each client library @smoke", async ({ page }) => {
   });
   page.on("pageerror", (error) => { problems.push(error.message); });
 
-  await page.goto("/");
+  await page.goto(await installation.link());
   await expect(page.getByRole("heading", { name: "Upshot 4.0 preview" })).toBeVisible();
 
   await page.getByRole("link", { name: "Second page" }).click();
@@ -34,8 +34,7 @@ function isScrollLockStyle(problem: string): boolean {
   return problem.includes("style-src") || problem.includes("inline style");
 }
 
-test("the page has no accessibility violation and does not scroll sideways", async ({ page }) => {
-  await page.goto("/");
+test("the page has no accessibility violation and does not scroll sideways", async ({ app: page }) => {
   await page.getByRole("button", { name: "Show the build" }).click();
   await expect(page.getByRole("dialog")).toContainText("build");
   const { violations } = await new AxeBuilder({ page }).analyze();

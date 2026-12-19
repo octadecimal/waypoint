@@ -41,10 +41,10 @@ jobs:
       - name: Dashboard app - lint, types and unit tests
         working-directory: app
         run: npm run check
-      - name: Dashboard app - every browser journey in Chromium
+      - name: Dashboard app - every browser journey in Chromium, and the sign-in in Firefox
         if: runner.os == 'Linux'
         working-directory: app
-        run: npx playwright install --with-deps chromium && npm run journeys
+        run: npx playwright install --with-deps chromium firefox && npm run journeys
       - name: Dashboard app - smoke journey in the installed Edge
         if: runner.os == 'Windows'
         working-directory: app

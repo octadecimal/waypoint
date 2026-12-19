@@ -1,18 +1,40 @@
+import { homedir } from "node:os";
+
 import { readBuildInfo } from "../server/build-info/index.ts";
 import { describeBuild } from "../shared/build-info.ts";
+import { type Command, type CommandContext, type CommandResult, failed, succeeded } from "./command/index.ts";
+import { devicesCommand } from "./devices/index.ts";
+import { inboxCommand } from "./inbox/index.ts";
+import { nextCommand } from "./next/index.ts";
+import { quotaCommand } from "./quota/index.ts";
+import { startupCommand } from "./startup/index.ts";
 
-export interface CommandResult {
-  stdout: string;
-  stderr: string;
-  code: number;
-}
+const version: Command = (args, { folder }) => (args.length === 0 ? Promise.resolve(succeeded(describeBuild(readBuildInfo(folder)))) : null);
+
+/** Every command by its words, with the longest first. Each later slice fills the module of its own area. */
+const COMMANDS: readonly (readonly [words: string, command: Command])[] = [
+  ["dashboard next --version", version],
+  ["dashboard next quota", quotaCommand],
+  ["dashboard next startup", startupCommand],
+  ["dashboard next phone", devicesCommand],
+  ["dashboard next", nextCommand],
+  ["inbox", inboxCommand],
+  ["quota", quotaCommand],
+];
 
 /** Runs a command that `tools/upshot.mjs` hands over, given every argument after `upshot`. */
-export function run(args: readonly string[], folder: string = import.meta.dirname): CommandResult {
-  const info = readBuildInfo(folder);
-  const [command, subcommand, ...rest] = args;
-  if (command === "dashboard" && subcommand === "next" && rest.length === 1 && rest[0] === "--version") {
-    return { stdout: describeBuild(info), stderr: "", code: 0 };
+export async function run(args: readonly string[], changes: Partial<CommandContext> = {}): Promise<CommandResult> {
+  const context = { folder: import.meta.dirname, home: homedir(), ...changes };
+  for (const [words, command] of COMMANDS) {
+    const name = words.split(" ");
+    if (!name.every((word, index) => args[index] === word)) continue;
+    try {
+      const result = await command(args.slice(name.length), context);
+      if (result !== null) return result;
+    } catch (error) {
+      return failed(error instanceof Error ? error.message : String(error));
+    }
+    break;
   }
-  return { stdout: "", stderr: `${describeBuild(info)} does not have \`upshot ${args.join(" ")}\`.`, code: 2 };
+  return failed(`${describeBuild(readBuildInfo(context.folder))} does not have \`upshot ${args.join(" ")}\`.`, 2);
 }

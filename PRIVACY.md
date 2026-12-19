@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last changed: December 19, 2026 (UTC), for the built files of the 4.0 preview.
+Last changed: December 19, 2026 (UTC), for the server and sign-in of the 4.0 preview.
 
 Upshot packages skills for Claude Code, Codex, and Antigravity. Its developer is Dylan Heyes,
 who publishes it on GitHub as `octadecimal`, at
@@ -630,15 +630,32 @@ agent makes for you are your own work, in your own repository.
 
 Upshot 4.0 will have a new dashboard, and its built files are already in `dist/`.
 They hold Upshot's code and reviewed open-source packages, which
-`dist/THIRD-PARTY-LICENSES.txt` lists. Nothing is downloaded when they run. Today
-one command uses them: `upshot dashboard next --version` reads
+`dist/THIRD-PARTY-LICENSES.txt` lists. Nothing is downloaded when they run, and
+only `upshot dashboard next` uses them. `upshot dashboard next --version` reads
 `dist/build.json` and prints the version and build. It starts no server, writes
-no file and reaches no network. The folder also holds a server and a page, which no
-command starts yet.
+no file and reaches no network.
 
 Each part below says what the preview does with your data once that part exists.
 
-- **Server and sign-in.** Not in the preview yet.
+- **Server and sign-in.** `upshot dashboard next` starts a server on your PC and
+  opens its page in your default browser. With `--no-open` it prints a link instead.
+  The server runs until you run `upshot dashboard next stop` or the PC shuts down.
+  It answers only at `127.0.0.1`, which other machines cannot reach, and it makes no
+  request of its own. The page shows only the version and build so far.
+  - **On disk.** `~/.upshot-dashboard/app/` holds a private key that proves the server
+    is yours, the port, process number and command key of the running server, a lock
+    file, an empty folder that programs start in, and a log. The log holds times, event
+    names and error codes, and starts again at 1 MB. It holds no address, key or text.
+  - **In your browser.** The page keeps a random sign-in token and the server's public
+    key in the browser's storage for its address. It sets no cookie. The server keeps
+    only a hash of the token, in memory, so every sign-in ends when the server stops,
+    after 30 days, or with `upshot dashboard next sign-out`. `Sign out` on the page
+    deletes everything the page stored.
+  - **Who can read it.** Another program that runs as you can read these files, as it can
+    your other files. On a PC you share with people you do not trust, do not use the
+    preview: while the server is stopped, another user could answer at its address. On
+    Linux and macOS, another user may also see the sign-in link in the list of running
+    programs while the browser opens. It works once, for 30 seconds.
 - **Quota.** Not in the preview yet.
 - **Questions, replies and comments.** Not in the preview yet.
 - **Starting at login.** Not in the preview yet.
